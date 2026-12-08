@@ -196,6 +196,7 @@
                 ><button type="button" id="pool-history">Saved alerts</button>
               </div>
             </form>
+            <p class="hint" data-demo hidden>Saved alerts are private to this browser session and expire after 30 minutes of inactivity</p>
             <p class="hint">
               The first reading sets a baseline. Capture again after the feed
               updates, or use the CLI for scheduled checks
@@ -209,6 +210,7 @@
             after running an offline replay to see the format
           </p>
           <p class="hint">Investigating compares one- and five-interval changes. For an alert it queries public providers with the pool, mint and selected time window</p>
+          <p class="hint" data-demo hidden>The demo server processes the readings you select. The uploaded readings are used for this request only</p>
           <form id="import-form">
             <label
               >Local JSON file<input
@@ -324,7 +326,7 @@
       </section>
     </main>
     <footer>
-      <span>Liquidity Witness · Local workbench</span
+      <span>Liquidity Witness · Workbench</span
       ><a
         href="https://www.coingecko.com/en/api/"
         target="_blank"

@@ -5,7 +5,8 @@ import os
 import sqlite3
 import sys
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, closing
+from contextvars import ContextVar
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -25,6 +26,9 @@ from .sources import (
     sol_price,
     transaction,
 )
+
+
+visitor_workspace = ContextVar("visitor_workspace", default=None)
 
 
 def db_path():
@@ -60,27 +64,33 @@ def storage_guard(database):
 
 
 @contextmanager
+def database_connection():
+    workspace = visitor_workspace.get()
+    if workspace is not None:
+        with workspace.connection() as database:
+            yield database
+        return
+    path = db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with storage_guard(path), closing(sqlite3.connect(path, timeout=8)) as database:
+        yield database
+
+
+@contextmanager
 def connect():
-    p = db_path()
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with storage_guard(p):
-        c = sqlite3.connect(p, timeout=8)
-        try:
-            with c:
-                # Commit schema initialization and the caller's operation together.
-                c.execute("BEGIN IMMEDIATE")
-                c.execute(
-                    "CREATE TABLE IF NOT EXISTS samples(pool TEXT,t TEXT,data TEXT,PRIMARY KEY(pool,t))"
-                )
-                c.execute(
-                    "CREATE TABLE IF NOT EXISTS incidents(pool TEXT,t TEXT,data TEXT,PRIMARY KEY(pool,t))"
-                )
-                c.execute(
-                    "CREATE TABLE IF NOT EXISTS investigation_jobs(pool TEXT,t TEXT,tries INTEGER NOT NULL,due REAL NOT NULL,PRIMARY KEY(pool,t))"
-                )
-                yield c
-        finally:
-            c.close()
+    with database_connection() as c, c:
+        # Commit schema initialization and the caller's operation together.
+        c.execute("BEGIN IMMEDIATE")
+        c.execute(
+            "CREATE TABLE IF NOT EXISTS samples(pool TEXT,t TEXT,data TEXT,PRIMARY KEY(pool,t))"
+        )
+        c.execute(
+            "CREATE TABLE IF NOT EXISTS incidents(pool TEXT,t TEXT,data TEXT,PRIMARY KEY(pool,t))"
+        )
+        c.execute(
+            "CREATE TABLE IF NOT EXISTS investigation_jobs(pool TEXT,t TEXT,tries INTEGER NOT NULL,due REAL NOT NULL,PRIMARY KEY(pool,t))"
+        )
+        yield c
 
 
 def observe(pool_id, values):
@@ -150,9 +160,9 @@ def observe(pool_id, values):
         )
 
 
-def resume_due():
+def resume_due(*, before_retry=None):
     """Claim one due investigation, preserving its original evidence window across restarts."""
-    if not db_path().is_file():
+    if visitor_workspace.get() is None and not db_path().is_file():
         return
     now = time.time()
     with connect() as c:
@@ -162,6 +172,8 @@ def resume_due():
         ).fetchone()
         if not row:
             return
+        if before_retry is not None:
+            before_retry()
         pool_id, t, tries, data = row
         # A terminated process releases this lease without consuming a completed attempt.
         lease = now + 300

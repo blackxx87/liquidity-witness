@@ -2,15 +2,15 @@
 
 A read-only agent for teams that operate Solana wallet alerts. It checks whether a finalized transaction explains a reserve change, identifies withdrawals that merit review and keeps a case open when the evidence falls short.
 
-## Run the workbench
+## Try the demo
 
-With Python 3.10 or newer, open a terminal in this directory and run:
+Extract the ZIP. On macOS, open **Start Demo.command**. From a terminal with Python 3.10 or newer, run:
 
 ```sh
-python3 -B -m witness ui --open
+python3 -B -m witness demo --open
 ```
 
-The app opens at **http://127.0.0.1:8774/**. On Windows use `py -3 -m witness ui --open`. On macOS you can also open **Start Witness.command**. Press Ctrl+C to stop. The offline exercises need no account, key, wallet or installation of additional packages. For live lookups, the Python runtime must be able to reach the data providers via HTTPS.
+On Windows use `py -3 -m witness demo --open`. Each browser has its own watch history. The two recorded cases work without an account, wallet or additional Python packages. Live source lookups and historical dollar valuations need internet access. Press Ctrl+C to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
 
 1. **Investigate this pool.** Choose **SPX6900** on the home screen. Supply no transaction signature or event minute. The agent reads the pool account, locates its wrapped SOL vault, scans finalized activity and selects the largest observed debit. Open the selected transaction and its historical CoinGecko price. The vault lost **324.365296319 wrapped SOL** in a verified withdrawal. Change the review threshold to see the independent dollar decision.
 2. **Try LAURA in the same form.** Its largest debit in the selected minute was **0.001099466 wrapped SOL**. The verified withdrawal of **6.795017022 wrapped SOL** occurred 66 seconds before that debit, outside the review window. Open both transactions and check their slots. The cause stays open.
@@ -43,7 +43,7 @@ The agent checks finalized signatures, program instructions, pool and mint ident
 
 All packaged market prices and USD reserve readings in the Rule lab and Reserve watch exercises are synthetic. The two home-screen investigations derive real vault balances from finalized Solana records and request an actual historical benchmark on demand. The transaction records, vault balances, signature histories and account responses come from Solana mainnet. Replay timestamps delimit the exercise. The reserve and price widgets do not reconstruct historical market prices. The real withdrawal check queries a historical price on demand and explicitly labels its receipt source; when RPC is unavailable it can verify the packaged finalized record. The download in Reserve watch contains synthetic observations suitable for the file importer.
 
-The local server listens on loopback. It serves its own font and visual assets. Imported files are evaluated locally. Choosing to investigate an imported alert makes public source queries for the market identity and interval; the original file stays on the device. Live queries disclose public addresses and query times to the configured providers. The personal watch history is stored under `~/.liquidity-witness/`; set `WITNESS_DATA_DIR` to use another directory. To back up or restore it, stop the app and copy that directory. Respect provider attribution and applicable API terms when displaying their data. [CoinGecko API terms](https://www.coingecko.com/en/api_terms)
+The demo processes imported readings on the machine running the server. The original import is used for that request. Investigating an alert discloses the public market identifiers and the selected interval to the configured providers. The demo uses a first-party session cookie and a private in-memory watch history per visitor. The separate personal workbench (`python3 -B -m witness ui --open` or **Start Witness.command**) runs on loopback and stores its watch under `~/.liquidity-witness/`. Set `WITNESS_DATA_DIR` to change the personal storage directory. To back it up, stop the personal workbench and copy that directory. Respect the provider terms for the display of market data. [CoinGecko API terms](https://www.coingecko.com/en/api_terms)
 
 ## Reproduce a decision
 

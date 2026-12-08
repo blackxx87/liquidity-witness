@@ -20,6 +20,9 @@ def main():
     ui = sub.add_parser("ui")
     ui.add_argument("--port", type=int, default=8774)
     ui.add_argument("--open", action="store_true")
+    demo = sub.add_parser("demo", help="Open an isolated workspace for each visitor")
+    demo.add_argument("--port", type=int, default=8775)
+    demo.add_argument("--open", action="store_true")
     lab = sub.add_parser("audit")
     lab.add_argument("--rule", choices=[*RULES, "custom"], default="mention")
     lab.add_argument(
@@ -74,6 +77,10 @@ def main():
     attach.add_argument("--drop", type=int, default=15)
     attach.add_argument("--material", type=int, default=1000)
     args = p.parse_args()
+    if args.command == "demo":
+        from .demo import run_local
+        run_local(args.port, args.open)
+        return
     if args.command == "ui":
         with serve(args.port) as httpd:
             url = f"http://127.0.0.1:{httpd.server_port}/"

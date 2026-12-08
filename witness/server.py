@@ -21,11 +21,14 @@ from .live import (
 )
 from .sources import SourceError
 from .withdrawal import verify_withdrawal
+from .pool_scan import scan_pool
+from .observation_scan import scan_observations
 
 ASSETS = {
     "/": "index.html",
     "/style.css": "style.css",
     "/app.js": "app.js",
+    "/pool-scan.js": "pool-scan.js",
     "/brand/vertrix-logo.svg": "brand/vertrix-logo.svg",
     "/brand/vertrix-logo-flat.svg": "brand/vertrix-logo-flat.svg",
     "/brand/vertrix-symbol.svg": "brand/vertrix-symbol.svg",
@@ -141,12 +144,16 @@ def serve(port):
                     raise ValueError("Expected a JSON object")
                 if self.path == "/api/lab":
                     result = run_lab(cases, reports, data)
+                elif self.path == "/api/pool-scan":
+                    result = scan_pool(data)
                 elif self.path == "/api/withdrawal":
                     result = verify_withdrawal(data.get("config", {}))
                 elif self.path == "/api/field":
                     result = field_replay(
                         data.get("config", data), data.get("case", "strk")
                     )
+                elif self.path == "/api/observation-scan":
+                    result = scan_observations(data["rows"], data.get("config", {}))
                 elif self.path == "/api/import":
                     result = import_watch(data["rows"], data.get("config", {}))
                 elif self.path == "/api/flow":

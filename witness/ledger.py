@@ -59,7 +59,7 @@ def pubkey(raw):
     return "1" * (len(raw) - len(raw.lstrip(b"\0"))) + digits
 
 
-def pool_accounts(value, current):
+def pool_layout(value):
     if not isinstance(value, dict):
         return {}
     owner = value.get("owner")
@@ -74,13 +74,18 @@ def pool_accounts(value, current):
         if len(raw) < start + count * 32:
             return {}
         keys = [pubkey(raw[n : n + 32]) for n in range(start, start + count * 32, 32)]
-        if current["mint"] not in keys[:2] or (
-            current.get("quote_mint") and current["quote_mint"] not in keys[:2]
-        ):
-            return {}
-        return {"lp": keys[2] if owner == AMM else None, "vaults": keys[-2:]}
+        return {"mints": keys[:2], "lp": keys[2] if owner == AMM else None, "vaults": keys[-2:]}
     except (KeyError, ValueError, TypeError, binascii.Error):
         return {}
+
+
+def pool_accounts(value, current):
+    layout = pool_layout(value)
+    if not layout or current["mint"] not in layout["mints"] or (
+        current.get("quote_mint") and current["quote_mint"] not in layout["mints"]
+    ):
+        return {}
+    return {"lp": layout["lp"], "vaults": layout["vaults"]}
 
 
 class LedgerIndex:

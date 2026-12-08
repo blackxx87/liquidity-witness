@@ -12,15 +12,24 @@ python3 -B -m witness ui --open
 
 The app opens at **http://127.0.0.1:8774/**. On Windows use `py -3 -m witness ui --open`. On macOS you can also open **Start Witness.command**. Press Ctrl+C to stop. The offline exercises need no account, key, wallet or installation of additional packages. For live lookups, the Python runtime must be able to reach the data providers via HTTPS.
 
-1. **Verify a real withdrawal.** From the home page, open the SPX6900 check. The agent verifies the finalized vault transfer and asks CoinGecko for the last eligible SOL/USD price at or before execution. Open the receipt and benchmark to check both sources. Change the USD review threshold and verify again. If pricing is unavailable, the vault movement remains verifiable and the dollar decision stays open.
-2. **Test my rule.** Compare a successful-call rule with a rule fitted on separate cases. The offline exercise pairs synthetic USD inputs with finalized Solana records. Expand the timeline and change the coverage floor to see exactly why the policies disagree.
-3. **Reserve watch.** Choose SPX6900 and replay its two modeled windows around one real withdrawal. Switch to LAURA for an unresolved cause. To use real market readings, enter a public Solana pool or select **Use example**, then **Watch twice**. Allow 65 seconds for a second reading. A threshold crossing triggers the search. You can also import your own observations or inspect another finalized signature.
+1. **Investigate this pool.** Choose **SPX6900** on the home screen. Supply no transaction signature or event minute. The agent reads the pool account, locates its wrapped SOL vault, scans finalized activity and selects the largest observed debit. Open the selected transaction and its historical CoinGecko price. The vault lost **324.365296319 wrapped SOL** in a verified withdrawal. Change the review threshold to see the independent dollar decision.
+2. **Try LAURA in the same form.** Its largest debit in the selected minute was **0.001099466 wrapped SOL**. The verified withdrawal of **6.795017022 wrapped SOL** occurred 66 seconds before that debit, outside the review window. Open both transactions and check their slots. The cause stays open.
+3. **Choose My pool** and paste a PumpSwap or Meteora DAMM v2 address with a wrapped SOL vault. The agent repeats the investigation against live finalized RPC data. By default it scans the minute ending at the latest successful activity. Expand **Time and review threshold** to supply another UTC end time. A busy index, missing transaction or unavailable price is shown in the result. **Monitor total pool reserves** carries the address into the existing watch.
+4. **Explore the rest of the workbench.** In **Reserve watch**, use **Watch twice** for real aggregate reserve readings or import your own ordered readings. **Investigate largest alert** checks one- and five-interval changes and searches Solana for the largest qualifying decline without receiving a signature. The same verified withdrawal is checked against overlapping alert windows. Only the pool, mint and selected interval are used for source queries. **Rule lab** compares clearance policies on separate mints. **Inspect receipt** lets you check an individual signature or repeat the original SPX6900 valuation.
 
-![Workbench and synthetic reserve scenario](docs/workbench.png)
+![Pool investigation entry point](docs/workbench.png)
 
-![Comparing the two clearance decisions in the rule lab](docs/rule-comparison.png)
+![Comparing an earlier verified withdrawal with a later independent debit](docs/earlier-withdrawal.png)
 
-![One finalized withdrawal checked against two modeled windows](docs/two-windows.png)
+![Comparing two clearance decisions](docs/rule-comparison.png)
+
+![One finalized withdrawal checked against two modeled market windows](docs/two-windows.png)
+
+### What was searched?
+
+The two pool examples preserve pre-existing finalized mainnet signature indexes. The program locates the latest successful activity and sets the window itself. It checks pre/post token balances for the exact onchain vault and matches a decoded withdrawal against the selected transaction, vault and net amount. When that match is missing it looks for an earlier withdrawal in the preceding two minutes. Amounts on this screen describe one asset in one vault. Aggregate market reserves are investigated separately in Reserve watch.
+
+The default SPX6900 minute covers 249 successful transactions. LAURA covers two in the selected minute, followed by 14 checks of earlier transactions. The live path reads up to 128 index entries, inspects up to 16 transactions in the target minute and checks up to 16 in preceding activity within a time budget. The result distinguishes a complete selected minute from a partial search; selecting another time in a recorded example is also subject to available evidence. With no historical CoinGecko price the dollar threshold remains unresolved. The chain evidence can still be verified offline. [Eight additional mainnet pools, receipt links and a repeatable command](docs/pool-investigation-validation.md)
 
 ## How CoinGecko API is used
 
@@ -32,13 +41,15 @@ The agent checks finalized signatures, program instructions, pool and mint ident
 
 ## Evidence and privacy
 
-All packaged market prices and USD reserve readings in the offline exercises are synthetic. The transaction records, vault balances, signature histories and account responses come from Solana mainnet. Replay timestamps delimit the exercise. The reserve and price widgets do not reconstruct historical market prices. The real withdrawal check queries a historical price on demand and explicitly labels its receipt source; when RPC is unavailable it can verify the packaged finalized record. The download in Reserve watch contains synthetic observations suitable for the file importer.
+All packaged market prices and USD reserve readings in the Rule lab and Reserve watch exercises are synthetic. The two home-screen investigations derive real vault balances from finalized Solana records and request an actual historical benchmark on demand. The transaction records, vault balances, signature histories and account responses come from Solana mainnet. Replay timestamps delimit the exercise. The reserve and price widgets do not reconstruct historical market prices. The real withdrawal check queries a historical price on demand and explicitly labels its receipt source; when RPC is unavailable it can verify the packaged finalized record. The download in Reserve watch contains synthetic observations suitable for the file importer.
 
-The local server listens on loopback. It serves its own font and visual assets. Imported files are evaluated locally. Live queries disclose public addresses and query times to the configured providers. The personal watch history is stored under `~/.liquidity-witness/`; set `WITNESS_DATA_DIR` to use another directory. To back up or restore it, stop the app and copy that directory. Respect provider attribution and applicable API terms when displaying their data. [CoinGecko API terms](https://www.coingecko.com/en/api_terms)
+The local server listens on loopback. It serves its own font and visual assets. Imported files are evaluated locally. Choosing to investigate an imported alert makes public source queries for the market identity and interval; the original file stays on the device. Live queries disclose public addresses and query times to the configured providers. The personal watch history is stored under `~/.liquidity-witness/`; set `WITNESS_DATA_DIR` to use another directory. To back up or restore it, stop the app and copy that directory. Respect provider attribution and applicable API terms when displaying their data. [CoinGecko API terms](https://www.coingecko.com/en/api_terms)
 
 ## Reproduce a decision
 
 ```sh
+python3 -B -m witness pool-check --case laura
+python3 -B -m witness pool-check --pool 27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3
 python3 -B -m witness withdrawal --material 1000
 python3 -B -m witness audit --rule funded --floor 90
 python3 -B -m witness replay --case spx6900
@@ -48,6 +59,6 @@ python3 -B -m unittest discover -s tests
 
 The investigation uses live providers subject to rate limits, archival coverage and a bounded request budget. The replay runs offline. The SHA-256 inventory in `evidence/integrity.json` verifies the packaged records at startup.
 
-Built for Long Tail in December 2026. The rule search, reserve monitor, finalized-transaction checks, retry handling, episode comparison and withdrawal valuation were developed for this entry. The VertriX identity predates the event. The local Manrope font includes its OFL notice under `web/brand/`.
+Built for Long Tail in December 2026. The rule search, reserve monitor, finalized-transaction checks, retry handling, episode comparison, withdrawal valuation and automatic pool investigations were developed for this entry. The VertriX identity predates the event. The local Manrope font includes its OFL notice under `web/brand/`.
 
 The Solana Long-Tail Observatory helped identify pool examples for investigation. Its [MIT notice](docs/Observatory-LICENSE.txt) accompanies that credit. [Source project](https://github.com/xgbtxy/solana-longtail-observatory)

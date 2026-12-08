@@ -10,6 +10,7 @@ from .engine import CHECKS, RULES, field_replay, read_dataset, run_lab
 from .live import compare_own, inspect_live, observe, investigate, resume_due
 from .server import serve
 from .withdrawal import verify_withdrawal
+from .pool_scan import CASE_POOLS, scan_pool
 from .sources import address, stamp
 
 
@@ -51,6 +52,12 @@ def main():
     query.add_argument("dex", choices=("pump-fun", "pumpswap", "meteora-damm-v2"))
     query.add_argument("start")
     query.add_argument("end")
+    scan = sub.add_parser("pool-check", help="Find a vault debit using only the pool address")
+    target = scan.add_mutually_exclusive_group(required=True)
+    target.add_argument("--case", choices=CASE_POOLS)
+    target.add_argument("--pool")
+    scan.add_argument("--material", type=int, default=1000)
+    scan.add_argument("--end", help="Optional UTC end of the one-minute search window")
     proof = sub.add_parser("withdrawal", help="Check the real SPX6900 withdrawal at its historical SOL/USD price")
     proof.add_argument("--material", type=int, default=1000)
     tx = sub.add_parser("inspect")
@@ -98,6 +105,10 @@ def main():
                 "holdout",
             )
         }
+    elif args.command == "pool-check":
+        if args.case:
+            read_dataset()
+        result = scan_pool({"case": args.case or "own", "pool": args.pool, "material": args.material, "end": args.end})
     elif args.command == "withdrawal":
         read_dataset()
         result = verify_withdrawal({"material": args.material})

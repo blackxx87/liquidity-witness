@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from witness import engine, live, withdrawal
-from witness.sources import SourceError
+from witness.sources import SourceError, TemporarySourceError
 
 
 class PublicEvidence(unittest.TestCase):
@@ -34,6 +34,36 @@ class PublicEvidence(unittest.TestCase):
         self.assertEqual((low["decision"], high["decision"]), ("Review the withdrawal", "Below the review threshold"))
         self.assertEqual(low["units"], high["units"])
         self.assertEqual(low["source"], "Packaged finalized Solana record")
+
+    def test_shared_quote_uses_exact_provider_and_time_and_expires(self):
+        now = [0]
+        store = withdrawal.HistoricalQuotes(clock=lambda: now[0])
+        calls = []
+        def fetch(epoch):
+            calls.append(epoch)
+            return {"usd": str(epoch)}
+        store.get("public", 101, fetch)["usd"] = "wrong"
+        self.assertEqual(store.get("public", 101, fetch)["usd"], "101")
+        store.get("pro", 101, fetch)
+        store.get("public", 102, fetch)
+        now[0] = 301
+        store.get("public", 101, fetch)
+        self.assertEqual(calls, [101, 101, 102, 101])
+
+    def test_rate_limit_respects_retry_after_and_preserves_available_quote(self):
+        now = [0]
+        store = withdrawal.HistoricalQuotes(clock=lambda: now[0])
+        def unavailable(_):
+            raise TemporarySourceError("HTTP 429", 60)
+        store.get("public", 100, lambda _: {"usd": "2"})
+        with self.assertRaises(TemporarySourceError):
+            store.get("public", 101, unavailable)
+        now[0] = 30
+        with self.assertRaises(TemporarySourceError):
+            store.get("public", 102, lambda _: self.fail("request during backoff"))
+        self.assertEqual(store.get("public", 100, unavailable)["usd"], "2")
+        now[0] = 60
+        self.assertEqual(store.get("public", 102, lambda _: {"usd": "3"})["usd"], "3")
 
     def test_market_data_origins_and_export(self):
         for key in ("rpow", "spx6900", "torplug", "pistacio", "qsol", "laura", "strk"):

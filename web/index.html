@@ -6,15 +6,16 @@
     <meta name="theme-color" content="#d3e8df" />
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/brand/vertrix-symbol.svg" />
-    <title>Liquidity Witness · Solana rule lab</title>
+    <title>Liquidity Witness · Pool investigations</title>
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
+    <script defer src="/pool-scan.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to workbench</a>
     <header>
       <div class="bar">
-        <a class="wordmark" href="#lab" aria-label="VertriX · Liquidity Witness home">
+        <a class="wordmark" href="#investigate" aria-label="VertriX · Liquidity Witness home">
           <picture>
             <source media="(max-width: 700px)" srcset="/brand/vertrix-logo-flat.svg" />
             <img src="/brand/vertrix-logo.svg" width="135" height="36" alt="VertriX" />
@@ -22,14 +23,39 @@
           <strong>Liquidity Witness</strong>
         </a>
         <nav aria-label="Workspace">
-          <a href="#lab" id="nav-lab">Rule lab</a
+          <a href="#investigate" id="nav-investigate">Investigate</a
+          ><a href="#lab" id="nav-lab">Rule lab</a
           ><a href="#watch" id="nav-watch">Reserve watch</a
           ><a href="#inspect" id="nav-inspect">Inspect receipt</a>
         </nav>
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <section id="lab" aria-labelledby="lab-title">
+      <section id="investigate" aria-labelledby="investigation-title">
+        <div class="intro investigation-intro">
+          <div>
+            <p class="kicker">Solana · Wallet operations</p>
+            <h1 id="investigation-title">What moved the reserves?</h1>
+            <p class="lead">Start with a pool. The agent finds a wrapped SOL vault debit, checks the withdrawal evidence and values the move at its historical CoinGecko price</p>
+          </div>
+          <form id="scan-form" class="scan-form">
+            <label>Choose a pool<select id="scan-case">
+              <option value="spx6900">SPX6900 · mainnet replay</option>
+              <option value="laura">LAURA · mainnet replay</option>
+              <option value="own">My pool · live mainnet</option>
+            </select></label>
+            <label id="scan-pool-label" hidden>Pool address<input id="scan-pool" spellcheck="false" autocomplete="off" placeholder="PumpSwap or Meteora DAMM v2 pool" /></label>
+            <details class="scan-options"><summary>Time and review threshold</summary>
+              <label>Window ending (UTC, optional)<input id="scan-end" type="datetime-local" step="1" /></label>
+              <label>Minimum debit value (USD)<input id="scan-floor" type="number" min="0" max="1000000000" step="1" value="1000" required /></label>
+            </details>
+            <button class="primary" type="submit">Investigate this pool</button>
+          </form>
+        </div>
+        <p class="status" role="status" id="scan-status"></p>
+        <div id="scan-result" role="region" aria-label="Investigation result" tabindex="-1"></div>
+      </section>
+      <section id="lab" hidden aria-labelledby="lab-title">
         <div class="intro">
           <div>
             <p class="kicker">Solana · Wallet operations</p>
@@ -182,6 +208,7 @@
             Import 2–20 ordered observations of one pool. Download the sample
             after running an offline replay to see the format
           </p>
+          <p class="hint">Investigating compares one- and five-interval changes. For an alert it queries public providers with the pool, mint and selected time window</p>
           <form id="import-form">
             <label
               >Local JSON file<input
@@ -189,7 +216,7 @@
                 id="import-file"
                 accept=".json,application/json"
                 required /></label
-            ><button>Test imported data</button>
+            ><div class="actions"><button>Test imported data</button><button id="investigate-file">Investigate largest alert</button></div>
           </form>
         </details>
         <p class="status" role="status" id="watch-status"></p>

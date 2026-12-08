@@ -1,12 +1,15 @@
 """Value the verified wrapped SOL transfer using an observation available at execution."""
 import json
+from collections import OrderedDict
+from threading import Event, Lock
+from time import monotonic
 from datetime import datetime, timezone
 from decimal import Decimal
 
 from .chain import inspect
 from .engine import ROOT, settings
 from .episodes import closing_balance, sol_leg
-from .sources import SourceError, cg_config, money, read, transaction
+from .sources import SourceError, TemporarySourceError, cg_config, money, read, transaction
 
 SIGNATURE = "5ozro55vq7TRe3ML1ofN622vHZcy1wmpfL19U9z52CdbzaWSAAGEmH3ovHMQ7H9RXEvJKaPJoKAvKV6idJ5cBPQt"
 POOL = "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3"
@@ -38,6 +41,62 @@ def benchmark_at(epoch):
     return {"usd": str(prices[millis]), "t": time.isoformat(timespec="milliseconds"), "url": url}
 
 
+class HistoricalQuotes:
+    """Share recent successful reads only for the exact provider and event second."""
+
+    def __init__(self, clock=monotonic):
+        self.clock = clock
+        self.lock = Lock()
+        self.quotes = OrderedDict()
+        self.pending = {}
+        self.cooldowns = {}
+
+    def get(self, provider, epoch, fetch):
+        key = (provider, epoch)
+        with self.lock:
+            now = self.clock()
+            saved = self.quotes.get(key)
+            if saved and saved[0] > now:
+                self.quotes.move_to_end(key)
+                return dict(saved[1])
+            retry_at = self.cooldowns.get(provider, 0)
+            if retry_at > now:
+                raise TemporarySourceError("Price provider temporarily unavailable", retry_at - now)
+            waiting = self.pending.get(key)
+            if waiting is None:
+                self.pending[key] = Event()
+        if waiting is not None:
+            waiting.wait(timeout=13)
+            with self.lock:
+                saved = self.quotes.get(key)
+                if saved and saved[0] > self.clock():
+                    return dict(saved[1])
+            raise TemporarySourceError("Concurrent historical price lookup unavailable")
+        try:
+            quote = fetch(epoch)
+            with self.lock:
+                self.quotes[key] = (self.clock() + 300, dict(quote))
+                self.quotes.move_to_end(key)
+                if len(self.quotes) > 128:
+                    self.quotes.popitem(last=False)
+            return quote
+        except TemporarySourceError as exc:
+            with self.lock:
+                delay = max(20, exc.retry_after)
+                self.cooldowns[provider] = max(self.cooldowns.get(provider, 0), self.clock() + delay)
+            raise
+        finally:
+            with self.lock:
+                self.pending.pop(key).set()
+
+
+_quotes = HistoricalQuotes()
+
+
+def cached_benchmark_at(epoch):
+    return _quotes.get(cg_config()[0], epoch, benchmark_at)
+
+
 def verify_withdrawal(values):
     threshold = settings(values)["material"]
     warnings = []
@@ -62,7 +121,7 @@ def verify_withdrawal(values):
         "decision": "USD threshold unresolved", "warnings": warnings,
     }
     try:
-        price = benchmark_at(raw["blockTime"])
+        price = cached_benchmark_at(raw["blockTime"])
     except (SourceError, KeyError, TypeError, ArithmeticError, ValueError) as exc:
         warnings.append(f"Historical CoinGecko benchmark unavailable ({exc})")
         return result

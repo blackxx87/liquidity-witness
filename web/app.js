@@ -77,10 +77,10 @@ async function api(path, data) {
   return value;
 }
 function navigate() {
-  const id = ["lab", "watch", "inspect"].includes(location.hash.slice(1))
+  const id = ["investigate", "lab", "watch", "inspect"].includes(location.hash.slice(1))
     ? location.hash.slice(1)
-    : "lab";
-  for (const name of ["lab", "watch", "inspect"]) {
+    : "investigate";
+  for (const name of ["investigate", "lab", "watch", "inspect"]) {
     $(name).hidden = name !== id;
     if (name === id) $("nav-" + name).setAttribute("aria-current", "page");
     else $("nav-" + name).removeAttribute("aria-current");
@@ -753,7 +753,30 @@ $("import-form").onsubmit = (e) => {
     if (!file || file.size > 64000)
       throw new Error("Choose a JSON file under 64 KB");
     const rows = JSON.parse(await file.text());
-    showSeries(await api("/api/import", { rows, config: config() }));
+    if (e.submitter.id === "investigate-file") {
+      const r = await api("/api/observation-scan", { rows, config: config() });
+      const pick = r.selected;
+      const panel = $("watch-results");
+      const decision = pick ? "Investigated the largest qualifying decline" :
+        r.measurable ? "No threshold crossing in measurable windows" : "No measurable baseline";
+      panel.innerHTML = '<article class="panel"><p class="kicker">' + esc(r.origin) + '</p><h2>' +
+        decision + '</h2><p>' + esc(r.eligible) + ' qualifying windows · ' + esc(r.measurable) +
+        ' measurable out of ' + esc(r.windows) + ' checked</p>' +
+        (pick ? '<p>' + date(pick.start) + ' → ' + date(pick.end) + ' · ' + esc(pick.drop) +
+          '% SOL-adjusted decline · ' + usd(pick.size) + '</p><p>' + esc(r.investigation.reason) + '</p>' +
+          (r.investigation.receipts || []).map(x => '<p>' + link("https://explorer.solana.com/tx/" + x.signature, "Verified transaction") + ' · ' + date(x.t) + '</p>').join('') +
+          (r.investigation.source_error || r.investigation.history_limited || r.investigation.receipt_limit_reached || r.investigation.missing_receipts ? '<p class="hint">Source coverage is partial</p>' : '') : '') + '</article>';
+      if (r.overlaps?.length) {
+        panel.insertAdjacentHTML("beforeend", '<details class="panel fold"><summary>Check the same receipt against overlapping alerts</summary>' +
+          r.overlaps.map(w => '<p>' + date(w.start) + ' → ' + date(w.end) + ' · ' +
+            (w.inside ? 'Inside the window' : 'Outside the window') + ' · ' +
+            link("https://explorer.solana.com/tx/" + w.signature, "Same verified withdrawal") + '</p>').join('') +
+          '<p class="hint">This compares timestamps. The receipt alone does not explain the entire change in pool value.</p></details>');
+      }
+      focusWatchResults();
+    } else {
+      showSeries(await api("/api/import", { rows, config: config() }));
+    }
   });
 };
 $("pool-history").onclick = (e) =>

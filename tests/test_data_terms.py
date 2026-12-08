@@ -1,0 +1,81 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from threading import Thread
+from unittest.mock import patch
+
+from witness import demo, engine, live, sources, withdrawal
+from witness.watch_client import end_shared_watch, watch_client
+
+
+class DataTerms(unittest.TestCase):
+    def test_attribution_follows_real_adapters_and_excludes_import(self):
+        rows = engine.field_replay({}, "spx6900")["readings"][-2:]
+        self.assertNotIn("attribution", live.import_watch(rows, {})["readings"][0])
+        pool = rows[0]["pool"]
+        reply = {"data":{"attributes":{"address":pool, "name":"Example","reserve_in_usd":"12"},
+                 "relationships":{k:{"data":{"id":v}} for k,v in
+                  [("base_token","solana_"+pool),("quote_token","solana_"+sources.SOL),("dex","pumpswap")]}}}
+        with patch.object(sources, "read", side_effect=[reply, {"solana":{"usd":2,"last_updated_at":100}}]):
+            reading = sources.sample(pool)
+        with patch.object(withdrawal, "read", return_value={"prices":[[100000,2]]}):
+            historic = withdrawal.benchmark_at(100)
+        for source in [reading, reading["sol"], historic]:
+            self.assertEqual(source["attribution"], {"text":"Powered by CoinGecko API","url":"https://www.coingecko.com/en/api/"})
+
+    def test_expired_price_removed_even_without_another_lookup(self):
+        now = [0]
+        cache = withdrawal.HistoricalQuotes(clock=lambda: now[0])
+        cache.get("provider", 42, lambda _: {"usd":"3"})
+        now[0] = 300
+        cache.expire()
+        self.assertFalse(cache.quotes)
+
+    def test_external_factory_requires_host_notice_and_display_rights(self):
+        with patch.dict("os.environ", {"WITNESS_DEMO_ORIGIN":"https://demo.example.org"}, clear=True):
+            with self.assertRaisesRegex(ValueError, "display rights"):
+                demo.create_app()
+            with patch.dict("os.environ", {"WITNESS_HOST_PRIVACY":"Local TLS test. <script>"}):
+                with self.assertRaises(ValueError):
+                    demo.create_app()
+                with patch.dict("os.environ", {"WITNESS_DISPLAY_AUTHORIZATION":"pro"}):
+                    with self.assertRaisesRegex(ValueError, "active public API route"):
+                        demo.create_app()
+                with patch.dict("os.environ", {"WITNESS_DISPLAY_AUTHORIZATION":"public"}):
+                    app = demo.create_app()
+                    try:
+                        self.assertIn(b"&lt;script&gt;", app.policies["/privacy.html"])
+                        self.assertNotIn(b"In a local run", app.policies["/privacy.html"])
+                    finally:
+                        app.close()
+
+    def test_cli_reconnects_to_same_watch_and_erases_it(self):
+        rows = engine.field_replay({}, "spx6900")["readings"][-2:]
+        pool = rows[0]["pool"]
+        params = {"pool":pool}
+        receipt = withdrawal.SIGNATURE
+        raw = json.loads((engine.ROOT/"evidence"/"transactions"/(receipt+".json")).read_bytes())
+        with tempfile.TemporaryDirectory() as folder, patch("pathlib.Path.home", return_value=Path(folder)), demo.local_server(0) as httpd:
+            thread = Thread(target=httpd.serve_forever)
+            thread.start()
+            try:
+                port = httpd.server_port
+                with patch.object(live, "sample", side_effect=rows), patch.object(live, "investigate", return_value={"status":"unresolved","reason":"test","receipts":[]}):
+                    with watch_client(port) as client:
+                        self.assertEqual(client.post("/api/pool", params)["action"], "baseline")
+                        self.assertEqual(client.post("/api/pool", params)["action"], "review")
+                with watch_client(port, resume_only=True) as reopened, patch.object(live, "transaction", return_value=raw):
+                    answer = reopened.post("/api/attach", {**params, "signature":receipt})
+                    self.assertEqual(answer["receipt"]["signature"], receipt)
+                    self.assertEqual(answer["attribution"], sources.MARKET_CREDIT)
+                files = [p for p in Path(folder).rglob("*") if p.is_file() and not p.name.startswith("._")]
+                self.assertEqual([p.name for p in files], [f"cli-session-{port}"])
+                self.assertEqual(end_shared_watch(port), {"ended": True})
+                self.assertFalse(files[0].exists())
+                with self.assertRaises(sources.SourceError):
+                    with watch_client(port, resume_only=True):
+                        self.fail("deleted watch reopened")
+            finally:
+                httpd.shutdown()
+                thread.join()

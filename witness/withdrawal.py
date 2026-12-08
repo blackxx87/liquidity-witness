@@ -9,7 +9,7 @@ from decimal import Decimal
 from .chain import inspect
 from .engine import ROOT, settings
 from .episodes import closing_balance, sol_leg
-from .sources import SourceError, TemporarySourceError, cg_config, money, read, transaction
+from .sources import MARKET_CREDIT, SourceError, TemporarySourceError, cg_config, money, read, transaction
 
 SIGNATURE = "5ozro55vq7TRe3ML1ofN622vHZcy1wmpfL19U9z52CdbzaWSAAGEmH3ovHMQ7H9RXEvJKaPJoKAvKV6idJ5cBPQt"
 POOL = "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3"
@@ -38,7 +38,7 @@ def benchmark_at(epoch):
         raise SourceError("No SOL/USD observation within two hours before the transfer")
     millis = max(prices)
     time = datetime.fromtimestamp(millis / 1000, timezone.utc)
-    return {"usd": str(prices[millis]), "t": time.isoformat(timespec="milliseconds"), "url": url}
+    return {"usd": str(prices[millis]), "t": time.isoformat(timespec="milliseconds"), "url": url, "attribution": MARKET_CREDIT.copy()}
 
 
 class HistoricalQuotes:
@@ -50,6 +50,12 @@ class HistoricalQuotes:
         self.quotes = OrderedDict()
         self.pending = {}
         self.cooldowns = {}
+
+    def expire(self):
+        with self.lock:
+            now = self.clock()
+            for key in [k for k, (until, _) in self.quotes.items() if until <= now]:
+                del self.quotes[key]
 
     def get(self, provider, epoch, fetch):
         key = (provider, epoch)

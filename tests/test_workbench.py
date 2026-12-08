@@ -1,9 +1,8 @@
+from contextvars import copy_context
+from watch_fixture import watch_space
 import copy
 from concurrent.futures import ThreadPoolExecutor
 import json
-import os
-import sqlite3
-import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -215,14 +214,12 @@ class Market(unittest.TestCase):
     def test_simultaneous_first_observations_share_one_baseline(self):
         original = BY_ID["late-receipt"]["samples"][0]
         with (
-            tempfile.TemporaryDirectory() as folder,
-            patch.dict(os.environ, {"WITNESS_DATA_DIR": folder}),
+            watch_space(),
             patch.object(live, "sample", return_value=original),
         ):
             with ThreadPoolExecutor(4) as workers:
-                results = list(
-                    workers.map(lambda _: live.observe(original["pool"], {}), range(4))
-                )
+                futures = [workers.submit(copy_context().run, live.observe, original["pool"], {}) for _ in range(4)]
+                results = [future.result() for future in futures]
             self.assertTrue(all(r["action"] == "baseline" for r in results))
             with live.connect() as conn:
                 self.assertEqual(
@@ -231,8 +228,7 @@ class Market(unittest.TestCase):
 
     def test_first_write_rolls_back_schema_and_observation_together(self):
         with (
-            tempfile.TemporaryDirectory() as folder,
-            patch.dict(os.environ, {"WITNESS_DATA_DIR": folder}),
+            watch_space(),
         ):
             with self.assertRaisesRegex(RuntimeError, "interrupted"):
                 with live.connect() as conn:
@@ -240,16 +236,13 @@ class Market(unittest.TestCase):
                         "INSERT INTO samples VALUES (?,?,?)", ("pool", "time", "{}")
                     )
                     raise RuntimeError("interrupted")
-            conn = sqlite3.connect(live.db_path())
-            try:
+            with live.visitor_workspace.get().connection() as conn:
                 self.assertEqual(
                     conn.execute(
                         "SELECT count(*) FROM sqlite_master WHERE type='table'"
                     ).fetchone()[0],
                     0,
                 )
-            finally:
-                conn.close()
             with live.connect() as conn:
                 self.assertEqual(
                     conn.execute("SELECT count(*) FROM samples").fetchone()[0], 0
@@ -261,8 +254,7 @@ class Market(unittest.TestCase):
     def test_live_storage_reopens_and_duplicate_is_idempotent(self):
         a, b = copy.deepcopy(BY_ID["late-receipt"]["samples"])
         with (
-            tempfile.TemporaryDirectory() as folder,
-            patch.dict(os.environ, {"WITNESS_DATA_DIR": folder}),
+            watch_space(),
             patch.object(live, "sample", side_effect=[a, a, b]),
             patch.object(live, "rpc", return_value=[]),
             patch.object(

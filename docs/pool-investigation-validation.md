@@ -24,7 +24,7 @@ All times are UTC on 8 December 2026. The counts show successful transactions ch
 In **Investigate**, choose **My pool**, paste the pool address and enter the UTC end time under **Time and review threshold**. The equivalent command for the last row is:
 
 ```sh
-python3 -B -m witness pool-check --pool BJW7Nmw5LvsDMMDftjS6jN2sreRxEGGNMKqKNz25zkUg --end 2026-12-08T01:53:39Z
+python3 -B -m witness pool-check --accept-terms --pool BJW7Nmw5LvsDMMDftjS6jN2sreRxEGGNMKqKNz25zkUg --end 2026-12-08T01:53:39Z
 ```
 
 A new request depends on current RPC access to the historical interval. Its coverage can differ. The packaged SPX6900 and LAURA examples provide repeatable onchain checks without an archival RPC service. Historical USD valuations require an eligible CoinGecko quote.

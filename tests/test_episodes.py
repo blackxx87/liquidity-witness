@@ -1,8 +1,7 @@
+from watch_fixture import watch_space
 import copy
 import json
-from http.client import HTTPConnection
-import os
-import tempfile
+from witness.watch_client import Client
 import unittest
 from threading import Thread
 from unittest.mock import patch
@@ -115,8 +114,7 @@ class Episodes(unittest.TestCase):
             status="unresolved", receipts=[], reason="Awaiting source", temporary=True
         )
         with (
-            tempfile.TemporaryDirectory() as data,
-            patch.dict(os.environ, WITNESS_DATA_DIR=data),
+            watch_space(),
         ):
             # Each monitoring cadence has its own baseline. Both incident records share the device.
             for row, scan in ((short, short["investigation"]), (wide, pending)):
@@ -168,8 +166,7 @@ class Episodes(unittest.TestCase):
                 }
             )
         with (
-            tempfile.TemporaryDirectory() as data,
-            patch.dict(os.environ, WITNESS_DATA_DIR=data),
+            watch_space(),
         ):
             with live.connect() as db:
                 db.executemany(
@@ -210,23 +207,9 @@ class Episodes(unittest.TestCase):
             )
 
         def post(path):
-            conn = HTTPConnection("127.0.0.1", server.server_port, timeout=4)
-            try:
-                conn.request(
-                    "POST",
-                    path,
-                    json.dumps({"pool": pool}),
-                    {"Content-Type": "application/json"},
-                )
-                response = conn.getresponse()
-                self.assertEqual(response.status, 200)
-                return json.load(response)
-            finally:
-                conn.close()
+            return client.post(path, {"pool": pool})
 
         with (
-            tempfile.TemporaryDirectory() as data,
-            patch.dict(os.environ, WITNESS_DATA_DIR=data),
             patch.object(live, "sample", side_effect=samples),
             patch.object(live, "investigate", side_effect=search),
             serve(0) as server,
@@ -234,6 +217,8 @@ class Episodes(unittest.TestCase):
             thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
             thread.start()
             try:
+                client = Client(server.server_port)
+                client.open()
                 self.assertEqual(post("/api/pool")["action"], "baseline")
                 (first,) = post("/api/pool")["episodes"]
                 self.assertEqual(len(first["windows"]), 1)

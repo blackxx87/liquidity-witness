@@ -5,10 +5,10 @@ import json
 import sqlite3
 import sys
 import time
-import webbrowser
 from .engine import CHECKS, RULES, field_replay, read_dataset, run_lab
-from .live import compare_own, inspect_live, observe, investigate, resume_due
-from .server import serve
+from .live import inspect_live, investigate
+from .demo import run_local
+from .watch_client import end_shared_watch, watch_client
 from .withdrawal import verify_withdrawal
 from .pool_scan import CASE_POOLS, scan_pool
 from .sources import address, stamp
@@ -76,21 +76,19 @@ def main():
     attach.add_argument("signature")
     attach.add_argument("--drop", type=int, default=15)
     attach.add_argument("--material", type=int, default=1000)
+    watch.add_argument("--attach", metavar="SIGNATURE", help="Compare a receipt with the final two observations")
+    watch.add_argument("--workbench", type=int, metavar="PORT", help="Keep the watch in a running local workbench")
+    attach.add_argument("--workbench", type=int, default=8774, metavar="PORT")
+    close = sub.add_parser("end-watch", help="Erase the watch shared between CLI commands")
+    close.add_argument("--workbench", type=int, default=8774, metavar="PORT")
+    for command in (watch, attach, query, scan, proof, tx):
+        command.add_argument("--accept-terms", action="store_true",
+                             help="Accept the bundled web/terms.html for this live investigation; read web/privacy.html")
     args = p.parse_args()
-    if args.command == "demo":
-        from .demo import run_local
+    if hasattr(args, "accept_terms") and not args.accept_terms:
+        p.error("Read web/terms.html and web/privacy.html, then supply --accept-terms for live investigations.")
+    if args.command in ("demo", "ui"):
         run_local(args.port, args.open)
-        return
-    if args.command == "ui":
-        with serve(args.port) as httpd:
-            url = f"http://127.0.0.1:{httpd.server_port}/"
-            print("Liquidity Witness · " + url, flush=True)
-            if args.open:
-                webbrowser.open(url)
-            try:
-                httpd.serve_forever()
-            except KeyboardInterrupt:
-                pass
         return
     if args.command == "audit":
         z = run_lab(
@@ -136,24 +134,25 @@ def main():
         )
     elif args.command == "inspect":
         result = inspect_live(args.signature)
+    elif args.command == "end-watch":
+        result = end_shared_watch(args.workbench)
     elif args.command == "attach":
-        result = compare_own(
-            args.pool, args.signature, {"drop": args.drop, "material": args.material}
-        )
+        with watch_client(args.workbench, resume_only=True) as client:
+            result = client.post("/api/attach", {"pool": args.pool, "signature": args.signature,
+                                 "config": {"drop": args.drop, "material": args.material}})
     else:
-        if not 1 <= args.samples <= 1000 or not 10 <= args.interval <= 86400:
-            raise ValueError("Choose 1–1000 samples and a 10–86400 second interval")
-        for i in range(args.samples):
-            resume_due()
-            print(
-                json.dumps(
-                    observe(args.pool, {"drop": args.drop, "material": args.material}),
-                    ensure_ascii=False,
-                ),
-                flush=True,
-            )
-            if i + 1 < args.samples:
-                time.sleep(args.interval)
+        if not 1 <= args.samples <= 1000 or not 10 <= args.interval < 1800:
+            raise ValueError("Choose 1–1000 samples and an interval of 10 to 1799 seconds.")
+        if args.attach and args.samples < 2:
+            raise ValueError("Attaching a receipt needs at least two samples.")
+        params = {"pool": args.pool, "config": {"drop": args.drop, "material": args.material}}
+        with watch_client(args.workbench) as client:
+            for i in range(args.samples):
+                print(json.dumps(client.post("/api/pool", params), ensure_ascii=False), flush=True)
+                if i + 1 < args.samples:
+                    time.sleep(args.interval)
+            if args.attach:
+                print(json.dumps(client.post("/api/attach", {**params, "signature": args.attach}), ensure_ascii=False))
         return
     print(json.dumps(result, indent=2, ensure_ascii=False))
 

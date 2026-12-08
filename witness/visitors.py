@@ -1,13 +1,12 @@
 """Ephemeral, per-browser watch storage and source budgets for the shared demo."""
 
 import secrets
-import sqlite3
 import threading
 import time
 from collections import deque
 from contextlib import contextmanager
 
-from .live import visitor_workspace
+from .workspace import Workspace, visitor_workspace
 
 
 class DemoError(Exception):
@@ -17,28 +16,12 @@ class DemoError(Exception):
         self.retry_after = retry_after
 
 
-class Workspace:
-    def __init__(self, now):
-        self.last_seen = now
-        self.users = 0
-        self.source_requests = deque()
-        self.database = None
-        self.lock = threading.Lock()
-
-    @contextmanager
-    def connection(self):
-        with self.lock:
-            if self.database is None:
-                self.database = sqlite3.connect(":memory:", check_same_thread=False)
-                self.database.execute("PRAGMA max_page_count = 1024")
-            yield self.database
-
-
 class Visitors:
-    def __init__(self, *, clock=time.monotonic, capacity=64, idle=1800):
+    def __init__(self, *, clock=time.monotonic, capacity=64, idle=1800, lifetime=43200):
         self.clock = clock
         self.capacity = capacity
         self.idle = idle
+        self.lifetime = lifetime
         self.lock = threading.Lock()
         self.sessions = {}
         self.source_requests = deque()
@@ -46,10 +29,32 @@ class Visitors:
 
     def _expire(self, now):
         for key, space in list(self.sessions.items()):
-            if space.users == 0 and (self.closed or now - space.last_seen >= self.idle):
-                if space.database is not None:
-                    space.database.close()
-                del self.sessions[key]
+            expired = now - space.created >= self.lifetime or (
+                space.users == 0 and now - space.last_seen >= self.idle
+            )
+            if self.closed or expired:
+                self._retire(key)
+
+    def _retire(self, key):
+        space = self.sessions.pop(key, None)
+        if space is not None:
+            space.retired = True
+            if not space.users:
+                space.close()
+
+    def erase(self, key):
+        with self.lock:
+            self._retire(key)
+
+    def consent(self, key, version=None):
+        with self.lock:
+            self._expire(self.clock())
+            space = self.sessions.get(key)
+            if space is None:
+                raise DemoError(409, "Your session ended. Reopen the workbench.")
+            if version is not None:
+                space.accepted = version
+            return space.accepted
 
     def visit(self, key):
         with self.lock:
@@ -78,7 +83,11 @@ class Visitors:
 
     def charge_retry(self):
         with self.lock:
-            self._count_source(visitor_workspace.get(), self.clock())
+            space = visitor_workspace.get()
+            self._expire(self.clock())
+            if space.retired:
+                raise DemoError(409, "This session has ended.")
+            self._count_source(space, self.clock())
 
     @contextmanager
     def use(self, key, *, source=False, background=False):
@@ -100,6 +109,8 @@ class Visitors:
             visitor_workspace.reset(token)
             with self.lock:
                 space.users -= 1
+                if space.retired and not space.users:
+                    space.close()
                 if not background:
                     space.last_seen = self.clock()
                 self._expire(self.clock())

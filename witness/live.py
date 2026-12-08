@@ -1,14 +1,10 @@
 """Live investigations and local, transactionally ordered pool observations."""
 
 import json
-import os
-import sqlite3
-import sys
 import time
-from contextlib import contextmanager, closing
-from contextvars import ContextVar
+from contextlib import contextmanager
+from .workspace import visitor_workspace
 from decimal import Decimal as D
-from pathlib import Path
 
 from .chain import inspect
 from .episodes import group_episodes
@@ -16,6 +12,7 @@ from .search import MULTIPLE_WITHDRAWALS, investigate_window
 from .ledger import LedgerIndex, ReadBudget
 from .engine import evaluate, market_signal, replay_series, settings, stamp
 from .sources import (
+    MARKET_CREDIT,
     SourceError,
     address,
     money,
@@ -28,57 +25,9 @@ from .sources import (
 )
 
 
-visitor_workspace = ContextVar("visitor_workspace", default=None)
-
-
-def db_path():
-    return (
-        Path(os.environ.get("WITNESS_DATA_DIR", Path.home() / ".liquidity-witness"))
-        / "observations.sqlite3"
-    )
-
-
-@contextmanager
-def storage_guard(database):
-    """Serialize macOS SQLite users across threads and processes on removable volumes."""
-    if sys.platform != "darwin":
-        yield
-        return
-    import fcntl
-
-    # A stable companion file avoids depending on a removable filesystem's DB inode.
-    # Closing the descriptor releases the lock, including after process termination.
-    with database.with_suffix(".lock").open("ab") as guard:
-        deadline = time.monotonic() + 8
-        while True:
-            try:
-                fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise sqlite3.OperationalError(
-                        "Local watch storage is busy"
-                    ) from None
-                time.sleep(0.025)
-        yield
-
-
-@contextmanager
-def database_connection():
-    workspace = visitor_workspace.get()
-    if workspace is not None:
-        with workspace.connection() as database:
-            yield database
-        return
-    path = db_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with storage_guard(path), closing(sqlite3.connect(path, timeout=8)) as database:
-        yield database
-
-
 @contextmanager
 def connect():
-    with database_connection() as c, c:
+    with visitor_workspace.get().connection() as c, c:
         # Commit schema initialization and the caller's operation together.
         c.execute("BEGIN IMMEDIATE")
         c.execute(
@@ -161,9 +110,7 @@ def observe(pool_id, values):
 
 
 def resume_due(*, before_retry=None):
-    """Claim one due investigation, preserving its original evidence window across restarts."""
-    if visitor_workspace.get() is None and not db_path().is_file():
-        return
+    """Claim one due investigation, preserving the original window within this session."""
     now = time.time()
     with connect() as c:
         row = c.execute(
@@ -277,6 +224,8 @@ def investigate(
         window_index=ledger.window,
         prioritize=ledger.prioritize_debits,
     )
+    if result.get("source"):
+        result["attribution"] = MARKET_CREDIT.copy()
     result.update(
         calls=budget.calls,
         retries=budget.retries,
@@ -341,6 +290,7 @@ def compare_own(pool_id, signature, values):
     }
     return {
         "signal": signal,
+        "attribution": MARKET_CREDIT.copy(),
         "receipt": r,
         "decisions": {m: evaluate(case, r, cfg, m) for m in (cfg["rule"], "proof")}
         if signal["active"]

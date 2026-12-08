@@ -28,12 +28,16 @@ class SharedDemo(unittest.TestCase):
         response, = self.app(env, lambda status, headers: replies.append((int(status[:3]), dict(headers))))
         return replies[0][0], replies[0][1], response
 
-    def cookie(self):
+    def cookie(self, accept=True):
         status, headers, _ = self.call()
         self.assertEqual(status, 200)
         self.assertIn("; Secure", headers["Set-Cookie"])
         self.assertIn("; HttpOnly", headers["Set-Cookie"])
-        return headers["Set-Cookie"].partition(";")[0]
+        key = headers["Set-Cookie"].partition(";")[0]
+        if accept:
+            self.assertEqual(self.call("/api/session/accept", key=key, origin=self.app.origin,
+                                       data={"version": self.app.version})[0], 200)
+        return key
 
     def test_distinct_visitors_and_revisit_same_workspace(self):
         a, b = self.cookie(), self.cookie()
@@ -78,7 +82,7 @@ class SharedDemo(unittest.TestCase):
         key = self.registry.visit(None)
         with self.registry.use(key), live.connect() as db:
             db.execute("INSERT INTO investigation_jobs VALUES(?,?,?,?)", ("pool","time",0,0))
-        with patch.object(live, "db_path", side_effect=AssertionError("personal store accessed")):
+        with patch("sqlite3.connect", side_effect=AssertionError("unexpected database opened")):
             self.now = 25
             with self.registry.use(key, background=True):
                 live.resume_due(before_retry=self.registry.charge_retry)
@@ -106,3 +110,48 @@ class SharedDemo(unittest.TestCase):
         self.assertEqual(self.call("/not-a-page")[0], 404)
         self.assertEqual(self.call("/evidence/no-such-receipt")[0], 404)
         self.assertIn(b'data-demo>', self.call(key=cookie)[2])
+
+
+    def test_policies_without_cookie_and_versioned_consent(self):
+        for path in ["/terms.html", "/privacy.html"]:
+            status, headers, body = self.call(path)
+            self.assertEqual(status, 200)
+            self.assertNotIn("Set-Cookie", headers)
+            self.assertIn(b"Luca Primavera", body)
+            self.assertIn(b"ecosystem@vertrix.it", body)
+        key = self.cookie(False)
+        def post(path, data):
+            return self.call(path, key=key, origin=self.app.origin, data=data)
+        with patch("witness.server.dispatch", side_effect=AssertionError("premature dispatch")):
+            self.assertEqual(post("/api/pool", {})[0], 428)
+            self.assertEqual(post("/api/session/accept", {"version":"old"})[0], 409)
+            self.assertEqual(post("/api/import", {})[0], 428)
+        self.assertEqual(post("/api/session/accept", {"version":self.app.version})[0], 200)
+        self.assertEqual(post("/api/lab", {})[0], 200)
+        status, headers, _ = post("/api/session/end", {})
+        self.assertEqual(status, 200)
+        self.assertIn("Max-Age=0", headers["Set-Cookie"])
+        self.assertEqual(post("/api/lab", {})[0], 409)
+
+    def test_erasure_or_absolute_expiry_during_request_is_final(self):
+        for erase in (True, False):
+            cookie = self.cookie()
+            key = cookie.split("=")[1]
+            with self.registry.use(key):
+                with live.connect() as conn:
+                    self.assertEqual(conn.execute("PRAGMA database_list").fetchone()[2], "")
+                    self.assertEqual(conn.execute("PRAGMA temp_store").fetchone()[0], 2)
+                if erase:
+                    self.registry.erase(key)
+                else:
+                    self.now += self.registry.lifetime
+                with self.assertRaises(DemoError):
+                    with self.registry.use(key):
+                        self.fail("retired session reused")
+                fresh = self.registry.visit(key)
+                self.assertNotEqual(fresh, key)
+                with self.registry.use(fresh), live.connect() as new:
+                    self.assertNotEqual(new, conn)
+                self.registry.erase(fresh)
+            with self.assertRaises(sqlite3.ProgrammingError):
+                conn.execute("SELECT 1")

@@ -1,6 +1,8 @@
 """One WSGI application for a local rehearsal and a hosted, isolated demo."""
 
 import atexit
+import hashlib
+import html
 import json
 import mimetypes
 import os
@@ -15,10 +17,15 @@ from .engine import ROOT, read_dataset, run_lab
 from .live import resume_due
 from .sources import SourceError, address
 from .visitors import DemoError, Visitors
+from .withdrawal import _quotes
 
 LIVE_PATHS = frozenset(("/api/pool-scan", "/api/observation-scan", "/api/withdrawal",
                         "/api/transaction", "/api/pool", "/api/attach"))
 JSON_MIME = "application/json; charset=utf-8"
+
+
+def policy_version(terms, privacy):
+    return hashlib.sha256(terms + b"\0" + privacy).hexdigest()
 
 
 def encode(value):
@@ -26,7 +33,7 @@ def encode(value):
 
 
 class Demo:
-    def __init__(self, origin, *, visitors=None):
+    def __init__(self, origin, *, visitors=None, hosting_notice=None):
         parts = urlsplit(origin)
         local = parts.scheme == "http" and parts.hostname in ("127.0.0.1", "localhost")
         if (not parts.hostname or parts.username is not None or parts.password is not None
@@ -38,6 +45,16 @@ class Demo:
         self.secure = parts.scheme == "https"
         self.cookie = "__Host-lw-visitor" if self.secure else "lw-local-" + str(parts.port or 80)
         self.visitors = visitors if visitors is not None else Visitors()
+        web = ROOT / "web"
+        terms = (web / "terms.html").read_text(encoding="utf-8")
+        privacy = (web / "privacy.html").read_text(encoding="utf-8")
+        if hosting_notice:
+            begin = privacy.index('<p id="hosting">')
+            end = privacy.index("</p>", begin) + 4
+            privacy = privacy[:begin] + "<p>" + html.escape(hosting_notice) + "</p>" + privacy[end:]
+        self.policies = {"/terms.html": terms.encode(), "/privacy.html": privacy.encode()}
+        self.version = policy_version(terms.encode(), privacy.encode())
+        self.entry = (web / "entry.html").read_bytes().replace(b"__POLICY_VERSION__", self.version.encode())
         self.cases, self.reports = read_dataset()
         self.startup = encode(run_lab(self.cases, self.reports, {}))
         self.slots = threading.BoundedSemaphore(4)
@@ -47,6 +64,7 @@ class Demo:
 
     def _maintain(self):
         while not self.stop.wait(5):
+            _quotes.expire()
             for key in self.visitors.workspaces_with_storage():
                 if self.stop.is_set() or not self.slots.acquire(blocking=False):
                     break
@@ -73,6 +91,8 @@ class Demo:
         return item.value if item else None
 
     def _get(self, path, key, headers):
+        if path in self.policies:
+            return "text/html; charset=utf-8", self.policies[path]
         if path == "/api/start":
             return JSON_MIME, self.startup
         if path in server.ASSETS:
@@ -84,6 +104,9 @@ class Demo:
                 if visitor != key:
                     cookie = f"{self.cookie}={visitor}; Path=/; HttpOnly; SameSite=Lax"
                     headers.append(("Set-Cookie", cookie + ("; Secure" if self.secure else "")))
+                headers.append(("Witness-Terms-Version", self.version))
+                if self.visitors.consent(visitor) != self.version:
+                    return "text/html; charset=utf-8", self.entry
                 body = body.replace(b' data-demo hidden', b' data-demo')
             return mime, body
         if path.startswith("/evidence/"):
@@ -96,7 +119,7 @@ class Demo:
                 return JSON_MIME, record.read_bytes()
         raise DemoError(404, "Page not found")
 
-    def _post(self, env, path, key):
+    def _post(self, env, path, key, headers):
         if env.get("HTTP_ORIGIN") != self.origin:
             raise DemoError(403, "Open the demo in its own tab to run a check.")
         length = int(env.get("CONTENT_LENGTH") or 0)
@@ -107,6 +130,18 @@ class Demo:
         data = json.loads(env["wsgi.input"].read(length))
         if not isinstance(data, dict):
             raise DemoError(400, "Expected a JSON object.")
+        if path == "/api/session/end":
+            self.visitors.erase(key)
+            expired = f"{self.cookie}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"
+            headers.append(("Set-Cookie", expired + ("; Secure" if self.secure else "")))
+            return JSON_MIME, encode({"ended": True})
+        if path == "/api/session/accept":
+            if data.get("version") != self.version:
+                raise DemoError(409, "Reopen the current terms before accepting.")
+            self.visitors.consent(key, self.version)
+            return JSON_MIME, encode({"accepted": self.version})
+        if self.visitors.consent(key) != self.version:
+            raise DemoError(428, "Read and accept the current terms to open the workbench.")
         live = path in LIVE_PATHS
         if live and not self.slots.acquire(blocking=False):
             raise DemoError(429, "Other investigations are running. Try again shortly.", 5)
@@ -129,7 +164,7 @@ class Demo:
             if method == "GET":
                 mime, body = self._get(path, key, headers)
             elif method == "POST":
-                mime, body = self._post(env, path, key)
+                mime, body = self._post(env, path, key, headers)
             else:
                 headers.append(("Allow", "GET, POST"))
                 raise DemoError(405, "Method not supported.")
@@ -157,13 +192,17 @@ def create_app():
     origin = os.environ.get("WITNESS_DEMO_ORIGIN", "")
     if not origin.startswith("https://"):
         raise ValueError("Set WITNESS_DEMO_ORIGIN to the browser-facing HTTPS origin")
-    app = Demo(origin)
+    notice = os.environ.get("WITNESS_HOST_PRIVACY", "").strip()
+    route = ("pro" if os.environ.get("COINGECKO_PRO_API_KEY") else
+             "demo" if os.environ.get("COINGECKO_DEMO_API_KEY") else "public")
+    if not notice or os.environ.get("WITNESS_DISPLAY_AUTHORIZATION") != route:
+        raise ValueError(f"Configure the hosting privacy disclosure and verify display rights for the active {route} API route before serving external users")
+    app = Demo(origin, hosting_notice=notice)
     atexit.register(app.close)
     return app
 
 
-def run_local(port, open_browser):
-    import webbrowser
+def local_server(port):
     from socketserver import ThreadingMixIn
     from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
@@ -171,20 +210,33 @@ def run_local(port, open_browser):
         daemon_threads = True
         multithread = True
 
+        def server_close(self):
+            app = self.get_app()
+            if app:
+                app.close()
+            super().server_close()
+
     class QuietHandler(WSGIRequestHandler):
         def log_message(self, *args):
             pass
 
-    with make_server("127.0.0.1", port, None, LocalServer, QuietHandler) as httpd:
-        origin = f"http://127.0.0.1:{httpd.server_port}"
-        app = Demo(origin)
-        httpd.set_app(app)
+    httpd = make_server("127.0.0.1", port, None, LocalServer, QuietHandler)
+    try:
+        httpd.set_app(Demo(f"http://127.0.0.1:{httpd.server_port}"))
+    except BaseException:
+        httpd.server_close()
+        raise
+    return httpd
+
+
+def run_local(port, open_browser):
+    import webbrowser
+    with local_server(port) as httpd:
+        url = f"http://127.0.0.1:{httpd.server_port}/"
+        print("Liquidity Witness · " + url, flush=True)
+        if open_browser:
+            webbrowser.open(url)
         try:
-            print("Liquidity Witness demo · " + origin + "/", flush=True)
-            if open_browser:
-                webbrowser.open(origin + "/")
             httpd.serve_forever()
         except KeyboardInterrupt:
             pass
-        finally:
-            app.close()

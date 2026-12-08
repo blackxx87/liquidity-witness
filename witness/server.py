@@ -1,14 +1,8 @@
 """Loopback-only HTTP UI. All market requests originate in the local Python process."""
 
-import json
-import mimetypes
-import sqlite3
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
 
-from .engine import ROOT, field_replay, read_dataset, run_lab
-from .sources import address, stamp
+from .engine import field_replay, run_lab
+from .sources import stamp
 from .live import (
     compare_own,
     flow_bounds,
@@ -16,10 +10,8 @@ from .live import (
     import_watch,
     inspect_live,
     observe,
-    resume_due,
     saved_episodes,
 )
-from .sources import SourceError
 from .withdrawal import verify_withdrawal
 from .pool_scan import scan_pool
 from .observation_scan import scan_observations
@@ -30,6 +22,7 @@ ASSETS = {
     "/": "index.html",
     "/style.css": "style.css",
     "/app.js": "app.js",
+    "/session.js": "session.js",
     "/pool-scan.js": "pool-scan.js",
     "/brand/vertrix-logo.svg": "brand/vertrix-logo.svg",
     "/brand/vertrix-logo-flat.svg": "brand/vertrix-logo-flat.svg",
@@ -87,127 +80,6 @@ def dispatch(path, data, cases, reports):
     return result
 
 
-class WatchServer(ThreadingHTTPServer):
-    def serve_forever(self, poll_interval=0.5):
-        stop = threading.Event()
-
-        def resume():
-            while not stop.wait(5):
-                try:
-                    resume_due()
-                except (OSError, sqlite3.Error, ValueError):
-                    continue
-
-        worker = threading.Thread(target=resume, name="watch-resume", daemon=True)
-        worker.start()
-        try:
-            super().serve_forever(poll_interval)
-        finally:
-            stop.set()
-            worker.join(timeout=1)
-
-
 def serve(port):
-    cases, reports = read_dataset()
-
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *args):
-            pass
-
-        def reply(self, status, body, mime):
-            self.send_response(status)
-            self.send_header("Content-Type", mime)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header(
-                "Content-Security-Policy",
-                CONTENT_POLICY,
-            )
-            self.end_headers()
-            try:
-                self.wfile.write(body)
-            except (BrokenPipeError, ConnectionResetError):
-                pass
-
-        def payload(self, status, obj):
-            self.reply(
-                status,
-                json.dumps(obj, ensure_ascii=False, allow_nan=False).encode(),
-                "application/json; charset=utf-8",
-            )
-
-        def allowed(self):
-            host = self.headers.get("Host", "")
-            return (
-                host
-                in {
-                    f"127.0.0.1:{self.server.server_port}",
-                    f"localhost:{self.server.server_port}",
-                }
-                and self.headers.get("Origin", "http://" + host) == "http://" + host
-            )
-
-        def do_GET(self):
-            if not self.allowed():
-                return self.payload(403, {"error": "Loopback requests only"})
-            path = urlsplit(self.path).path
-            if path in ASSETS:
-                asset = ROOT / "web" / ASSETS[path]
-                return self.reply(
-                    200,
-                    asset.read_bytes(),
-                    (mimetypes.guess_type(asset)[0] or "application/octet-stream")
-                    + (
-                        "; charset=utf-8"
-                        if asset.suffix in (".html", ".js", ".css")
-                        else ""
-                    ),
-                )
-            if path == "/api/start":
-                return self.payload(200, run_lab(cases, reports, {}))
-            if path.startswith("/evidence/"):
-                key = path.rsplit("/", 1)[-1]
-                try:
-                    address(key, 64)
-                except ValueError:
-                    return self.payload(404, {"error": "Unknown capture"})
-                capture = ROOT / "evidence" / "transactions" / (key + ".json")
-                if path == "/evidence/" + key and capture.is_file():
-                    return self.reply(200, capture.read_bytes(), "application/json")
-            return self.payload(404, {"error": "Not found"})
-
-        def do_POST(self):
-            if not self.allowed():
-                return self.payload(403, {"error": "Loopback requests only"})
-            try:
-                n = int(self.headers.get("Content-Length", "0"))
-                if (
-                    not 1 <= n <= 65536
-                    or self.headers.get_content_type() != "application/json"
-                ):
-                    return self.payload(
-                        400, {"error": "A small JSON request is required"}
-                    )
-                data = json.loads(self.rfile.read(n))
-                if not isinstance(data, dict):
-                    raise ValueError("Expected a JSON object")
-                result = dispatch(self.path, data, cases, reports)
-                self.payload(200, result)
-            except UnknownOperation as exc:
-                self.payload(404, {"error": str(exc)})
-            except SourceError as exc:
-                self.payload(422, {"error": str(exc)})
-            except (
-                ValueError,
-                KeyError,
-                TypeError,
-                IndexError,
-                ArithmeticError,
-            ) as exc:
-                self.payload(400, {"error": str(exc) or "Invalid input"})
-            except (OSError, sqlite3.Error):
-                self.payload(503, {"error": "Local storage is unavailable"})
-
-    return WatchServer(("127.0.0.1", port), Handler)
+    from .demo import local_server
+    return local_server(port)

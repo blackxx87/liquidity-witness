@@ -488,7 +488,7 @@ function windowHtml(w, replay) {
   };
   return '<div class="step"><b>' + esc(timing[w.timing]) + '</b><p>' +
     date(w.start) + ' → ' + date(w.end) + ' (' + esc(w.duration) + ' s)</p>' +
-    (w.before_usd != null && w.after_usd != null ? '<p>' + (replay ? 'Synthetic reserves ' : 'Pool reserves ') + usd(w.before_usd) + ' → ' + usd(w.after_usd) + '</p>' : '') +
+    (w.before_usd != null && w.after_usd != null ? '<p>' + (replay ? 'Synthetic reserves ' : 'Pool reserves ') + usd(w.before_usd) + ' → ' + usd(w.after_usd) + (replay ? '' : ' · ' + liveCredit) + '</p>' : '') +
     '<p>' + esc(w.reason) + '</p><p class="hint">' +
     (w.examined != null ? esc(w.examined) + (w.examined === 1 ? ' transaction inspected' : ' transactions inspected') + ' · ' : '') +
     esc(w.attempts) + (w.attempts === 1 ? ' search' : ' searches') + (replay ? ' in this replay' : '') +
@@ -578,6 +578,7 @@ $("attach-form").onsubmit = (e) => {
           : "Below alert thresholds",
       ) +
       "</p>" +
+      '<p class="source">' + liveCredit + "</p>" +
       Object.entries(x.decisions)
         .map(
           ([mode, decision]) =>

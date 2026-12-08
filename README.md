@@ -10,7 +10,7 @@ Extract the ZIP. On macOS, open **Start Demo.command**. From a terminal with Pyt
 python3 -B -m witness demo --open
 ```
 
-On Windows use `py -3 -m witness demo --open`. Each browser has its own watch history. The two recorded cases work without an account, wallet or additional Python packages. Live source lookups and historical dollar valuations need internet access. Press Ctrl+C to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
+On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice, then select **Accept terms and open workbench**. Each browser has its own watch history. The two recorded cases work without an account, wallet or additional Python packages. Live source lookups and historical dollar valuations need internet access. Press Ctrl+C to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
 
 1. **Investigate this pool.** Choose **SPX6900** on the home screen. Supply no transaction signature or event minute. The agent reads the pool account, locates its wrapped SOL vault, scans finalized activity and selects the largest observed debit. Open the selected transaction and its historical CoinGecko price. The vault lost **324.365296319 wrapped SOL** in a verified withdrawal. Change the review threshold to see the independent dollar decision.
 2. **Try LAURA in the same form.** Its largest debit in the selected minute was **0.001099466 wrapped SOL**. The verified withdrawal of **6.795017022 wrapped SOL** occurred 66 seconds before that debit, outside the review window. Open both transactions and check their slots. The cause stays open.
@@ -43,17 +43,19 @@ The agent checks finalized signatures, program instructions, pool and mint ident
 
 All packaged market prices and USD reserve readings in the Rule lab and Reserve watch exercises are synthetic. The two home-screen investigations derive real vault balances from finalized Solana records and request an actual historical benchmark on demand. The transaction records, vault balances, signature histories and account responses come from Solana mainnet. Replay timestamps delimit the exercise. The reserve and price widgets do not reconstruct historical market prices. The real withdrawal check queries a historical price on demand and explicitly labels its receipt source; when RPC is unavailable it can verify the packaged finalized record. The download in Reserve watch contains synthetic observations suitable for the file importer.
 
-The demo processes imported readings on the machine running the server. The original import is used for that request. Investigating an alert discloses the public market identifiers and the selected interval to the configured providers. The demo uses a first-party session cookie and a private in-memory watch history per visitor. The separate personal workbench (`python3 -B -m witness ui --open` or **Start Witness.command**) runs on loopback and stores its watch under `~/.liquidity-witness/`. Set `WITNESS_DATA_DIR` to change the personal storage directory. To back it up, stop the personal workbench and copy that directory. Respect the provider terms for the display of market data. [CoinGecko API terms](https://www.coingecko.com/en/api_terms)
+The browser and personal workbench keep observations and alerts in server memory. Each session expires after 30 minutes idle or 12 hours in total. Use **End session and erase history** at any time. Imported readings are processed for the request. Live investigations send public identifiers or time ranges to the relevant provider. The [terms of use](web/terms.html) and [privacy notice](web/privacy.html) describe the operator, sources and controls.
+
+CLI live checks require your explicit acceptance of the bundled terms. A standalone watch holds its readings in memory until the command exits. To attach a receipt in the same run, use `watch POOL --samples 2 --attach SIGNATURE --accept-terms`. To reuse readings between commands, start `python3 -m witness ui --port 8774`. Run `watch POOL --workbench 8774 --accept-terms`, then `attach POOL SIGNATURE --workbench 8774 --accept-terms` through `python3 -m witness`. The CLI has its own session, distinct from the browser. Only the local session token is saved. Use `python3 -m witness end-watch --workbench 8774` to erase it. A server restart releases all watches. See [operation and legacy cleanup](docs/shared-demo.md).
 
 ## Reproduce a decision
 
 ```sh
-python3 -B -m witness pool-check --case laura
-python3 -B -m witness pool-check --pool 27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3
-python3 -B -m witness withdrawal --material 1000
+python3 -B -m witness pool-check --accept-terms --case laura
+python3 -B -m witness pool-check --accept-terms --pool 27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3
+python3 -B -m witness withdrawal --accept-terms --material 1000
 python3 -B -m witness audit --rule funded --floor 90
 python3 -B -m witness replay --case spx6900
-python3 -B -m witness investigate 27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3 FnRgG95WQSGeykMVPe64HriTJeph55tDHb12mYTBsy2n meteora-damm-v2 2026-12-07T13:50:33Z 2026-12-07T13:55:58Z
+python3 -B -m witness investigate --accept-terms 27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3 FnRgG95WQSGeykMVPe64HriTJeph55tDHb12mYTBsy2n meteora-damm-v2 2026-12-07T13:50:33Z 2026-12-07T13:55:58Z
 python3 -B -m unittest discover -s tests
 ```
 

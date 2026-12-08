@@ -721,3 +721,13 @@ select {
 }
 
 .scan-evidence { padding: clamp(.5rem, 1vw, .75rem); background: var(--panel); border-radius: .75rem; }
+
+.legal { width: min(100% - 2rem, 47rem); margin: clamp(2rem, 6vh, 5rem) auto; padding: clamp(1.2rem, 5vw, 3rem); background: var(--panel); border: 1px solid var(--line); border-radius: 1.25rem; }
+.legal h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.06; }
+.legal h2 { margin-top: 1.8em; }
+.legal p { line-height: 1.6; overflow-wrap: anywhere; }
+.legal.entry { max-width: 38rem; }
+.legal.entry img { display: block; margin-bottom: 2rem; }
+.legal button, footer button { white-space: normal; line-height: 1.4; padding: .7rem 1.1rem; }
+.legal a, footer a { text-underline-offset: .18em; }
+#session-error:empty { display: none; }

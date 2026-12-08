@@ -1,6 +1,5 @@
+from watch_fixture import watch_space
 import json
-import os
-import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -94,8 +93,7 @@ class Retrieval(unittest.TestCase):
 
     def test_persisted_retry_completes_original_window_once(self):
         with (
-            tempfile.TemporaryDirectory() as d,
-            patch.dict(os.environ, {"WITNESS_DATA_DIR": d}),
+            watch_space(),
         ):
             row = {
                 "observation": {"t": "b"},
@@ -214,8 +212,7 @@ class ConcurrentWithdrawals(unittest.TestCase):
 class RetryReceiptHistory(unittest.TestCase):
     def test_partial_result_survives_an_incomplete_retry(self):
         with (
-            tempfile.TemporaryDirectory() as tmp,
-            patch.dict(os.environ, {"WITNESS_DATA_DIR": tmp}),
+            watch_space(),
         ):
             prior = {
                 "status": "withdrawal_in_window",

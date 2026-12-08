@@ -18,6 +18,9 @@ CG = "https://api.coingecko.com/api/v3"
 PRO = "https://pro-api.coingecko.com/api/v3"
 
 
+MARKET_CREDIT = {"text": "Powered by CoinGecko API", "url": "https://www.coingecko.com/en/api/"}
+
+
 class SourceError(ValueError):
     pass
 
@@ -202,6 +205,7 @@ def pool(pool_id):
         "created": a.get("pool_created_at"),
         "t": utc(),
         "url": url,
+        "attribution": MARKET_CREDIT.copy(),
     }
 
 
@@ -215,6 +219,7 @@ def sol_price():
         "usd": money(observation["usd"]),
         "t": iso(observation["last_updated_at"]),
         "url": url,
+        "attribution": MARKET_CREDIT.copy(),
     }
 
 

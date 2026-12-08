@@ -1,0 +1,287 @@
+[
+  {
+    "id": "late-receipt",
+    "name": "MEMESTONK",
+    "kind": "market",
+    "split": "discovery",
+    "pool": "3QEjh8vMM5ohiKvoZ4zTuk3XXxxGT6dGYRwznktzENuM",
+    "mint": "CqsfiKuJmC3TFFgM4uN3frQ6cphP2TMP5yXUbHpipump",
+    "signature": "Djj7XHkYiBUr6CCwUZyE2UM6yiUf3gBzjdLrXUzK7AytAgmixYJqPkCQAP31wcco9H9zVPRAyBxRf59LCtZL7mb",
+    "samples": [
+      {
+        "pool": "3QEjh8vMM5ohiKvoZ4zTuk3XXxxGT6dGYRwznktzENuM",
+        "mint": "CqsfiKuJmC3TFFgM4uN3frQ6cphP2TMP5yXUbHpipump",
+        "name": "MEMESTONK",
+        "t": "2026-12-05T21:05:00Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-05T21:05:00Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "3QEjh8vMM5ohiKvoZ4zTuk3XXxxGT6dGYRwznktzENuM",
+        "mint": "CqsfiKuJmC3TFFgM4uN3frQ6cphP2TMP5yXUbHpipump",
+        "name": "MEMESTONK",
+        "t": "2026-12-05T21:15:00Z",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-05T21:15:00Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "reference": {
+      "eligible": false,
+      "retained_min_pct": "0",
+      "note": "The scenario starts five minutes after the finalized pool opening. That receipt predates the modeled decline."
+    }
+  },
+  {
+    "id": "opening-debit",
+    "name": "qrBTC",
+    "kind": "curve",
+    "split": "discovery",
+    "pool": "5fQaMNMbciVLQYC6AQBfaP6rSyxEFhE62UhtsXVkcZxY",
+    "mint": "DfXxGVgxPz2gLP4cya65bLNRVC2WSBXsGCeRYYiDpump",
+    "signature": "SXbt81edGTJ1xKpQssc8hHkhU94UAuCDhqVTfb1A8Fc5TgZEr22YAKoRbGkjaRNmuotbzdJSbYW2pAipoSPajku",
+    "curve": "FLWaNoWtAZL9ZbXSao1aEYgndeWEcHtuz4Wf95kYEk6J",
+    "price": {
+      "usd": "100",
+      "t": "2026-12-06T03:11:13Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "reference": {
+      "eligible": true,
+      "retained_min_pct": "79.29600499987451044124350919",
+      "note": "Reviewed custody: at least 67.405853768 SOL against a 85.005359057 SOL reference amount."
+    }
+  },
+  {
+    "id": "full-route",
+    "name": "Cult",
+    "kind": "opening",
+    "split": "discovery",
+    "pool": "D6cjazcNCUY4pVsmR5GuLtFPWtczH5LC4ARZShz1g1EZ",
+    "mint": "2NgxX2mRkRVwUyQYywo2iTY7mAkbWQ25WXMkgFJTpump",
+    "signature": "5pALtaogtjxgmRv39KRqrkrhTHeGzHM6fhSj8Z4mDMAgtQSvPshwUVAFJXHv8PLrzdb8zNv8XcjdCpo34jnx5Jo1",
+    "reference": {
+      "eligible": true,
+      "retained_min_pct": "100",
+      "note": "Reviewed custody: at least 84.990360175 SOL against a 84.990360175 SOL reference amount."
+    }
+  },
+  {
+    "id": "idempotent",
+    "name": "Duplicate call",
+    "kind": "opening",
+    "split": "discovery",
+    "pool": "Gy3TqNU1nNDim1zSB8NikpBhQf8Bv551MBoskqC6rdFG",
+    "mint": "HsjnrrGE6WDb4socbZsGSkpppP3YiQVW3aGC9HCVpump",
+    "signature": "6VxemoNS4ah3SfbAcUBzzN2AMAxJyz3mBDBrozPxLT3XvRtKeiVYc1ps6nQhpwVapYtJjrao1C7cRWm3A6aoMxf",
+    "reference": {
+      "eligible": false,
+      "retained_min_pct": "0",
+      "note": "This signature did not create or fund a new pool."
+    }
+  },
+  {
+    "id": "failed",
+    "name": "Failed call",
+    "kind": "opening",
+    "split": "discovery",
+    "pool": "Gy3TqNU1nNDim1zSB8NikpBhQf8Bv551MBoskqC6rdFG",
+    "mint": "HsjnrrGE6WDb4socbZsGSkpppP3YiQVW3aGC9HCVpump",
+    "signature": "2JEd9MCRLq7CY3oagWxZesQ7UtBeQTkPZEJJyjeYEa3FZjRnCP5zzMoVYmrbGCCCdFifgD3DmP1yJ1bTCpYLymnG",
+    "reference": {
+      "eligible": false,
+      "retained_min_pct": "0",
+      "note": "This signature did not create or fund a new pool."
+    }
+  },
+  {
+    "id": "later-window",
+    "name": "QXM",
+    "kind": "market",
+    "split": "holdout",
+    "pool": "hSYPiehruupYbHk9usxZWG8iZwk566qu5ePmVrknw3W",
+    "mint": "HwmurLFF9M1YxjMKQPKpnQirvVKTZxgoh9Pdo7H9pump",
+    "signature": "57MsjXpRCt5Spb9mQQVwY3RAgT8pg7irn6Jsd2yXWHtTTHyLKZvxxQ7KtHSHwv1QHCLTpuJWkgNEmiA9nin6R48F",
+    "samples": [
+      {
+        "pool": "hSYPiehruupYbHk9usxZWG8iZwk566qu5ePmVrknw3W",
+        "mint": "HwmurLFF9M1YxjMKQPKpnQirvVKTZxgoh9Pdo7H9pump",
+        "name": "QXM",
+        "t": "2026-12-05T20:10:58Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-05T20:10:58Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "hSYPiehruupYbHk9usxZWG8iZwk566qu5ePmVrknw3W",
+        "mint": "HwmurLFF9M1YxjMKQPKpnQirvVKTZxgoh9Pdo7H9pump",
+        "name": "QXM",
+        "t": "2026-12-05T20:20:58Z",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-05T20:20:58Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "reference": {
+      "eligible": false,
+      "retained_min_pct": "0",
+      "note": "The scenario starts five minutes after the finalized pool opening. That receipt predates the modeled decline."
+    }
+  },
+  {
+    "id": "old-pool",
+    "name": "OFFATLAS",
+    "kind": "market",
+    "split": "holdout",
+    "pool": "8zQoLi6Hrh9knHP4zrVozFVX7hvr5x3UqHD9zbNuCC2Y",
+    "mint": "Dm84Gj8Hsar3ZXTdFbmypKe7NyKCbX9HWCZkt9SGpump",
+    "signature": "3TzkoYBHMVJzHoHdaeWWxb2HLwXX3pN1y3NbYxsTc16XktXK5wK4pjhHVq4yxVBP9uz7YqtuYSMXc8eYm5X5BnPh",
+    "samples": [
+      {
+        "pool": "8zQoLi6Hrh9knHP4zrVozFVX7hvr5x3UqHD9zbNuCC2Y",
+        "mint": "Dm84Gj8Hsar3ZXTdFbmypKe7NyKCbX9HWCZkt9SGpump",
+        "name": "OFFATLAS",
+        "t": "2026-12-06T02:07:55Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-06T02:07:55Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "8zQoLi6Hrh9knHP4zrVozFVX7hvr5x3UqHD9zbNuCC2Y",
+        "mint": "Dm84Gj8Hsar3ZXTdFbmypKe7NyKCbX9HWCZkt9SGpump",
+        "name": "OFFATLAS",
+        "t": "2026-12-06T02:17:55Z",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-06T02:17:55Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "reference": {
+      "eligible": false,
+      "retained_min_pct": "0",
+      "note": "The scenario starts five minutes after the finalized pool opening. That receipt predates the modeled decline."
+    }
+  },
+  {
+    "id": "mixed-vault",
+    "name": "NVIDIA AI",
+    "kind": "curve",
+    "split": "holdout",
+    "pool": "3Rf1nLGP2Fprw4xFQFvP1wjtvJqB9CkKSDHiYvweKNeK",
+    "mint": "FY1TWDdirP8fV9QFHzhpQHqQLACQSC24fSxJRczNpump",
+    "signature": "3A7quRBK37NZqLG8yaXbhooDErGLhiG9e8gRcT6iS87eWz4akGBqMR1a21jAdDgBKv9sYwdcLrtZ881W4YSf9YrC",
+    "curve": "7iStN9iMXLAqNdQw43TGJTwFtMCkh5uYPZPehGQp7TS3",
+    "price": {
+      "usd": "100",
+      "t": "2026-12-07T09:07:23Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "reference": {
+      "eligible": true,
+      "retained_min_pct": "79.29600499928762226781243145",
+      "note": "Reviewed custody: at least 67.405853869 SOL against a 85.005359185 SOL reference amount."
+    }
+  },
+  {
+    "id": "second-debit",
+    "name": "PumpFrog",
+    "kind": "curve",
+    "split": "holdout",
+    "pool": "4jMyuPXzdcK9y2h3RZVNYLvyqvE1RighzCsbwQYVt6NR",
+    "mint": "ATSgEAfycVBsUFTZ4ncryqnpphh6WckJnywc8fEKpump",
+    "signature": "YCjG7WDAVBPeZGmQ8Bdsar1CitW16z9J9m4SR8c9mYLhZqxdhX1EAkrc53Az8BYKVxcAbaHNVL8ZeiMgwUQnrpf",
+    "curve": "D5mqNYqA3wjxpiX5qVExUdFM8N19MXjzwiWSVdbrsUs9",
+    "price": {
+      "usd": "100",
+      "t": "2026-12-07T02:11:40Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "reference": {
+      "eligible": true,
+      "retained_min_pct": "79.29600499987451044124350919",
+      "note": "Reviewed custody: at least 67.405853768 SOL against a 85.005359057 SOL reference amount."
+    }
+  },
+  {
+    "id": "no-new-market",
+    "name": "QXM retry",
+    "kind": "opening",
+    "split": "holdout",
+    "pool": "hSYPiehruupYbHk9usxZWG8iZwk566qu5ePmVrknw3W",
+    "mint": "HwmurLFF9M1YxjMKQPKpnQirvVKTZxgoh9Pdo7H9pump",
+    "signature": "4QHY8Y4uBz9jsHsvYis6znvpnJfgrW2ARJxhhGniARPiPsdAreABZPiLCV3V9ygH1BxhEfPh91G7pueguoYseZD8",
+    "reference": {
+      "eligible": false,
+      "retained_min_pct": "0",
+      "note": "This signature did not create or fund a new pool."
+    }
+  },
+  {
+    "id": "full-vault",
+    "name": "Funded pool",
+    "kind": "opening",
+    "split": "holdout",
+    "pool": "EhM98qmbhHk3iDjiKyQuonGDu7DisZkvGBVfh9PfxaF5",
+    "mint": "8yBRReUESeUxvb37DdnTJCtP5s13h9vRSebbtsL8pump",
+    "signature": "3vLp1HPFEPXsEQwHR3W2126rnfLWXosuYSKeKm4AG5VgYmauT8mT38Jw91CXUqT1QUENue7DmCQQwNjcrEVGRNU1",
+    "reference": {
+      "eligible": true,
+      "retained_min_pct": "100",
+      "note": "Reviewed custody: at least 84.990359579 SOL against a 84.990359579 SOL reference amount."
+    }
+  },
+  {
+    "id": "additional-buy",
+    "name": "Bundled purchase",
+    "kind": "opening",
+    "split": "holdout",
+    "pool": "CanLEAFnaieMiRGjgZjnsGz6rRrtcUBihNG7eNqD5ut6",
+    "mint": "8bfVVyYnARkppQnFdZrthQUgn2FMUcGscd7gtN4Rpump",
+    "signature": "4BkjRmd5ri5EXetAdmqtC5AhZ9kifRi1Haaesgfw4wJgRUWvmMBYQbvLioNgCer12AMcGRqN93kqssVfoNYo8Pdp",
+    "reference": {
+      "eligible": true,
+      "retained_min_pct": "100",
+      "note": "Reviewed custody: at least 84.990359106 SOL against a 84.990359106 SOL reference amount."
+    }
+  }
+]

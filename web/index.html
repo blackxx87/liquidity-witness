@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d3e8df" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/brand/vertrix-symbol.svg" />
+    <title>Liquidity Witness · Solana rule lab</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workbench</a>
+    <header>
+      <div class="bar">
+        <a class="wordmark" href="#lab" aria-label="VertriX · Liquidity Witness home">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/brand/vertrix-logo-flat.svg" />
+            <img src="/brand/vertrix-logo.svg" width="135" height="36" alt="VertriX" />
+          </picture>
+          <strong>Liquidity Witness</strong>
+        </a>
+        <nav aria-label="Workspace">
+          <a href="#lab" id="nav-lab">Rule lab</a
+          ><a href="#watch" id="nav-watch">Reserve watch</a
+          ><a href="#inspect" id="nav-inspect">Inspect receipt</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="lab" aria-labelledby="lab-title">
+        <div class="intro">
+          <div>
+            <p class="kicker">Solana · Wallet operations</p>
+            <h1 id="lab-title">Put your alert rule to the test</h1>
+            <p class="lead">
+              A pool loses reserves. A migration receipt turns up. Should your
+              wallet clear the alert?
+            </p>
+            <div class="actions"><a id="open-proof" href="#inspect">Verify a real withdrawal →</a></div>
+          </div>
+          <article class="preview">
+            <span class="kicker">Offline exercise</span>
+            <h2 id="incident-name">Loading scenario…</h2>
+            <div id="preview-values"></div>
+            <p id="preview-note"></p>
+          </article>
+        </div>
+        <div class="panel setup">
+          <div class="section-title">
+            <h2>Choose a clearance rule</h2>
+            <span class="tag">Read-only replay</span>
+          </div>
+          <form id="lab-form">
+            <label
+              >Evidence required<select id="rule">
+                <option value="mention">Successful migration call</option>
+                <option value="identity">Matching new pool</option>
+                <option value="funded">
+                  Time, identity and initial funding
+                </option>
+                <option value="proof">Time, identity and retained funds</option>
+                <option value="custom">Build a custom rule…</option>
+              </select></label
+            ><button class="primary" type="submit">
+              Test my rule <span aria-hidden="true">→</span>
+            </button>
+            <fieldset id="custom-checks" hidden>
+              <legend>Required conditions</legend>
+              <label
+                ><input type="checkbox" value="identity" checked /> New pool and
+                mint match</label
+              ><label
+                ><input type="checkbox" value="window" checked /> Receipt falls
+                inside alert window</label
+              ><label
+                ><input type="checkbox" value="origin" /> Source token transfer
+                is traced</label
+              ><label
+                ><input type="checkbox" value="coverage" /> Verified SOL
+                coverage meets floor</label
+              >
+            </fieldset>
+            <details class="options">
+              <summary>Adjust thresholds</summary>
+              <div class="formgrid">
+                <label
+                  >Minimum reserve drop (%)<input
+                    id="drop"
+                    type="number"
+                    value="15"
+                    min="1"
+                    max="100"
+                    required /></label
+                ><label
+                  >Minimum move (USD)<input
+                    id="material"
+                    type="number"
+                    value="1000"
+                    min="0"
+                    max="1000000000"
+                    required /></label
+                ><label
+                  >Required SOL coverage (%)<input
+                    id="floor"
+                    type="number"
+                    value="90"
+                    min="1"
+                    max="100"
+                    required
+                /></label>
+              </div>
+              <p class="hint">
+                Drop and materiality apply to reserve alerts. Coverage applies
+                to curve and opening-deposit reviews
+              </p>
+            </details>
+          </form>
+        </div>
+        <p id="lab-status" role="status" class="status"></p>
+        <div id="lab-results" hidden></div>
+      </section>
+      <section id="watch" hidden aria-labelledby="watch-title">
+        <div class="pageintro">
+          <p class="kicker">Market observations</p>
+          <h1 id="watch-title">Reserve watch</h1>
+          <p class="lead">
+            Compare real pool reserves in SOL-equivalent terms. CoinGecko’s SOL
+            price separates a market move from a change in the dollar benchmark
+          </p>
+        </div>
+        <div class="cards">
+          <article class="panel">
+            <h2>Replay a withdrawal</h2>
+            <p>
+              Follow a finalized Solana receipt through a simulated reserve drop.
+              Each decision uses only the readings available at that point
+            </p>
+            <label
+              >Replay case<select id="field-case">
+                <option value="rpow">
+                  RPOW · withdrawal inside the window
+                </option>
+                <option value="spx6900">SPX6900 · compare two windows</option>
+                <option value="laura">LAURA · unresolved cause</option>
+                <option value="torplug">TORPLUG · receipt before the window</option>
+                <option value="pistacio">Pistacio · search the LP mint</option>
+                <option value="qsol">qSOL · Meteora liquidity removal</option>
+                <option value="strk">STRK · threshold exercise</option>
+              </select></label
+            ><button id="field-run" class="primary">Replay observations</button>
+          </article>
+          <article class="panel">
+            <h2>Watch your own pool</h2>
+            <form id="pool-form">
+              <label
+                >Solana pool address<input
+                  id="pool-id"
+                  required
+                  spellcheck="false"
+                  autocomplete="off"
+                  placeholder="Enter a pool address"
+              /></label>
+              <div class="actions">
+                <button class="primary">Capture observation</button
+                ><button type="button" id="example-pool">Use example</button
+                ><button type="button" id="auto-watch">
+                  Watch twice · 65 s</button
+                ><button type="button" id="pool-history">Saved alerts</button>
+              </div>
+            </form>
+            <p class="hint">
+              The first reading sets a baseline. Capture again after the feed
+              updates, or use the CLI for scheduled checks
+            </p>
+          </article>
+        </div>
+        <details class="panel fold">
+          <summary>Replay your own observations</summary>
+          <p>
+            Import 2–20 ordered observations of one pool. Download the sample
+            after running an offline replay to see the format
+          </p>
+          <form id="import-form">
+            <label
+              >Local JSON file<input
+                type="file"
+                id="import-file"
+                accept=".json,application/json"
+                required /></label
+            ><button>Test imported data</button>
+          </form>
+        </details>
+        <p class="status" role="status" id="watch-status"></p>
+        <div id="watch-results" role="region" aria-label="Watch results" tabindex="-1"></div>
+        <details class="panel fold">
+          <summary>Check a receipt against your last two readings</summary>
+          <form id="attach-form">
+            <label
+              >Finalized transaction signature<input
+                id="attach-sig"
+                required
+                autocomplete="off"
+                spellcheck="false" /></label
+            ><button>Check window and identity</button>
+          </form>
+        </details>
+      </section>
+      <section id="inspect" hidden aria-labelledby="inspect-title">
+        <div class="pageintro">
+          <p class="kicker">On-chain evidence</p>
+          <h1 id="inspect-title">Inspect a receipt</h1>
+          <p class="lead">
+            Verify a finalized withdrawal or follow a migration into its destination vaults
+          </p>
+        </div>
+        <article class="panel">
+          <h2>Did this withdrawal cross the review threshold?</h2>
+          <p>Check the finalized SPX6900 vault transfer against the SOL/USD price available when it happened</p>
+          <form id="proof-form">
+            <label>Review threshold (USD)<input id="proof-floor" type="number" min="0" max="1000000000" step="1" required value="1000" /></label>
+            <div class="actions"><button class="primary">Verify withdrawal</button></div>
+          </form>
+          <p id="proof-status" role="status" class="status"></p>
+          <div id="proof-result" tabindex="-1"></div>
+        </article>
+        <article class="panel">
+          <h2>Look up a transaction</h2>
+          <form id="tx-form">
+            <label
+              >Solana transaction signature<input
+                id="sig"
+                required
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Paste a public signature"
+            /></label>
+            <div class="actions">
+              <button class="primary">Inspect on mainnet</button
+              ><button type="button" id="example-sig">Use example</button>
+            </div>
+          </form>
+          <p class="hint">
+            Live source availability is shown separately for Solana, the market
+            and the SOL benchmark
+          </p>
+        </article>
+        <p class="status" role="status" id="inspect-status"></p>
+        <div id="inspect-results"></div>
+        <details class="panel fold">
+          <summary>Try a mixed-funds example</summary>
+          <p>
+            Illustrative units. When earlier funds share an account, more than
+            one origin can fit exactly the same deposit
+          </p>
+          <form id="flow-form">
+            <label
+              >Evidence about the funding account<select id="funding-route">
+                <option value="mixed">Funds mixed in one account</option>
+                <option value="source">
+                  Direct transfer from the original pool
+                </option>
+                <option value="independent">
+                  Transfer from an independent account
+                </option>
+              </select></label
+            >
+            <div class="formgrid">
+              <label
+                >From the original pool<input
+                  type="number"
+                  required
+                  id="origin"
+                  min="0"
+                  value="100" /></label
+              ><label
+                >Other available funds<input
+                  type="number"
+                  required
+                  id="other"
+                  min="0"
+                  value="70" /></label
+              ><label
+                >Deposited at destination<input
+                  type="number"
+                  required
+                  id="deposit"
+                  min="0"
+                  value="70"
+              /></label>
+            </div>
+            <button>Calculate possible origins</button>
+          </form>
+          <p id="flow-result" role="status"></p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Liquidity Witness · Local workbench</span
+      ><a
+        href="https://www.coingecko.com/en/api/"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Powered by CoinGecko API</a
+      ><a
+        href="https://solana.com/docs/rpc"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Solana mainnet</a
+      >
+    </footer>
+  </body>
+</html>

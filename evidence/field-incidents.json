@@ -1,0 +1,370 @@
+{
+  "rpow": {
+    "samples": [
+      {
+        "pool": "9RNaCW7LF8E5S2QG6AdMjJB9cnzMGhoD4wVZKp1csv78",
+        "mint": "4cHg4D1d8bx9mdNVPxnuWGdtrJKbKJARCwFEHtfY31Wc",
+        "name": "RPOW / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:21:06+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:21:06+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "9RNaCW7LF8E5S2QG6AdMjJB9cnzMGhoD4wVZKp1csv78",
+        "mint": "4cHg4D1d8bx9mdNVPxnuWGdtrJKbKJARCwFEHtfY31Wc",
+        "name": "RPOW / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:23:14+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:23:14+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "9RNaCW7LF8E5S2QG6AdMjJB9cnzMGhoD4wVZKp1csv78",
+        "mint": "4cHg4D1d8bx9mdNVPxnuWGdtrJKbKJARCwFEHtfY31Wc",
+        "name": "RPOW / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:25:22+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:25:22+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "9RNaCW7LF8E5S2QG6AdMjJB9cnzMGhoD4wVZKp1csv78",
+        "mint": "4cHg4D1d8bx9mdNVPxnuWGdtrJKbKJARCwFEHtfY31Wc",
+        "name": "RPOW / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:27:30+00:00",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:27:30+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "signature": "3wLPkF5cgTUTjV95w9KDSSuJGsdvTWinbh9kjoYHQSFEQgD7uN3H8ABq7m5uV9y8cx25fvar4aAJ1rhz9oMtWBNk"
+  },
+  "torplug": {
+    "samples": [
+      {
+        "pool": "ELLEFpz6bafKnBqShM7xWTYyHuwzvoTkNApWd6d5emeb",
+        "mint": "J4XeG5EcNKEFBrBxaS8FgUT7TNM7EUeQ2CvvkWZzpump",
+        "name": "TORPLUG / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:17:53+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:17:53+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "ELLEFpz6bafKnBqShM7xWTYyHuwzvoTkNApWd6d5emeb",
+        "mint": "J4XeG5EcNKEFBrBxaS8FgUT7TNM7EUeQ2CvvkWZzpump",
+        "name": "TORPLUG / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:18:56+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:18:56+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "ELLEFpz6bafKnBqShM7xWTYyHuwzvoTkNApWd6d5emeb",
+        "mint": "J4XeG5EcNKEFBrBxaS8FgUT7TNM7EUeQ2CvvkWZzpump",
+        "name": "TORPLUG / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:20:02+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:20:02+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "ELLEFpz6bafKnBqShM7xWTYyHuwzvoTkNApWd6d5emeb",
+        "mint": "J4XeG5EcNKEFBrBxaS8FgUT7TNM7EUeQ2CvvkWZzpump",
+        "name": "TORPLUG / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T09:21:04+00:00",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T09:21:04+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "signature": "3Yst1TQmtygNKp9bka18ZbCcXV74FEVXiQL6JQD7C7rAjD5q5uAeGcWEJs4tvTN4VMJ1mAyDJPqSnix3D1cuBFLF"
+  },
+  "qsol": {
+    "samples": [
+      {
+        "pool": "3k42oAqgianXRa9S1CZshy9yb7s9MVaP2xyjoKWU2rqb",
+        "mint": "s7wecTWeSkte9FmRKV846yqeGwedHLb2uoQ637jSiTn",
+        "name": "qSOL / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T12:35:04+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T12:35:04+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "3k42oAqgianXRa9S1CZshy9yb7s9MVaP2xyjoKWU2rqb",
+        "mint": "s7wecTWeSkte9FmRKV846yqeGwedHLb2uoQ637jSiTn",
+        "name": "qSOL / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T12:36:08+00:00",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T12:36:08+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ]
+  },
+  "pistacio": {
+    "samples": [
+      {
+        "pool": "B1n9ZiWD2YgxQPyaBBTdjTpDHXy4APLboq4utatmj1ZQ",
+        "mint": "4oB8QWExjohrRACJqMpoqLmS6DMounBjeRVc7rRKubMT",
+        "name": "Pistacio / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T12:36:11+00:00",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T12:36:11+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "B1n9ZiWD2YgxQPyaBBTdjTpDHXy4APLboq4utatmj1ZQ",
+        "mint": "4oB8QWExjohrRACJqMpoqLmS6DMounBjeRVc7rRKubMT",
+        "name": "Pistacio / SOL",
+        "dex": "pumpswap",
+        "t": "2026-12-07T12:37:16+00:00",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T12:37:16+00:00",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ]
+  },
+  "laura": {
+    "samples": [
+      {
+        "pool": "E1buNqqZjjTajVS5GZ95LwgeKWBnRfHaoux7V77kaqCu",
+        "mint": "7sraD8JXVafC5aFwhWw4Y7sCefMUUNX6pvGNUoDiidJh",
+        "name": "LAURA / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:46:13Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:46:13Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "E1buNqqZjjTajVS5GZ95LwgeKWBnRfHaoux7V77kaqCu",
+        "mint": "7sraD8JXVafC5aFwhWw4Y7sCefMUUNX6pvGNUoDiidJh",
+        "name": "LAURA / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:47:18Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:47:18Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "E1buNqqZjjTajVS5GZ95LwgeKWBnRfHaoux7V77kaqCu",
+        "mint": "7sraD8JXVafC5aFwhWw4Y7sCefMUUNX6pvGNUoDiidJh",
+        "name": "LAURA / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:48:23Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:48:23Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "E1buNqqZjjTajVS5GZ95LwgeKWBnRfHaoux7V77kaqCu",
+        "mint": "7sraD8JXVafC5aFwhWw4Y7sCefMUUNX6pvGNUoDiidJh",
+        "name": "LAURA / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:49:28Z",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:49:28Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "window_audit": {
+      "swaps": 2,
+      "net_sol": "-0.001101088",
+      "transactions": [
+        "5w5SuvpsQEfq1k4e9HSewo4U65Lj9FS7QRtPqjSKBVnx3o4VMdsTXvhXZ2c4VNwiUA2xvkEh9P1A44EAELWb5oVY",
+        "2bPE1EExiDMhjykKtVbiAueMsJJ7vG1PZFo72X3nvM6STHRqZdgzJoXUsowCNx1eUa6fvYqoFgu43SuTqruy4CWy"
+      ]
+    }
+  },
+  "spx6900-short": {
+    "samples": [
+      {
+        "pool": "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3",
+        "mint": "FnRgG95WQSGeykMVPe64HriTJeph55tDHb12mYTBsy2n",
+        "name": "SPX6900 / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:53:48Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:53:48Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3",
+        "mint": "FnRgG95WQSGeykMVPe64HriTJeph55tDHb12mYTBsy2n",
+        "name": "SPX6900 / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:54:53Z",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:54:53Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "comparison": {
+      "case": "spx6900-short",
+      "before_sol": "324.365297692",
+      "after_sol": "0.000001373"
+    }
+  },
+  "spx6900": {
+    "samples": [
+      {
+        "pool": "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3",
+        "mint": "FnRgG95WQSGeykMVPe64HriTJeph55tDHb12mYTBsy2n",
+        "name": "SPX6900 / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:50:33Z",
+        "usd": "100000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:50:33Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      },
+      {
+        "pool": "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3",
+        "mint": "FnRgG95WQSGeykMVPe64HriTJeph55tDHb12mYTBsy2n",
+        "name": "SPX6900 / SOL",
+        "dex": "meteora-damm-v2",
+        "t": "2026-12-07T13:55:58Z",
+        "usd": "40000",
+        "sol": {
+          "usd": "100",
+          "t": "2026-12-07T13:55:58Z",
+          "url": "",
+          "series": "Synthetic scenario benchmark"
+        },
+        "url": "",
+        "origin": "Synthetic market inputs"
+      }
+    ],
+    "comparison": {
+      "case": "spx6900",
+      "before_sol": "324.365297692",
+      "after_sol": "0.000001373"
+    }
+  }
+}

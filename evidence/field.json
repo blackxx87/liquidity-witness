@@ -1,0 +1,114 @@
+[
+  {
+    "pool": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
+    "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "name": "STRK / USDC",
+    "dex": "meteora",
+    "t": "2026-12-07T09:00:00Z",
+    "usd": "100000",
+    "sol": {
+      "usd": "100",
+      "t": "2026-12-07T09:00:00Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "url": "",
+    "origin": "Synthetic market inputs"
+  },
+  {
+    "pool": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
+    "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "name": "STRK / USDC",
+    "dex": "meteora",
+    "t": "2026-12-07T09:01:00Z",
+    "usd": "100000",
+    "sol": {
+      "usd": "100",
+      "t": "2026-12-07T09:01:00Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "url": "",
+    "origin": "Synthetic market inputs"
+  },
+  {
+    "pool": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
+    "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "name": "STRK / USDC",
+    "dex": "meteora",
+    "t": "2026-12-07T09:02:00Z",
+    "usd": "95000",
+    "sol": {
+      "usd": "100",
+      "t": "2026-12-07T09:02:00Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "url": "",
+    "origin": "Synthetic market inputs"
+  },
+  {
+    "pool": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
+    "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "name": "STRK / USDC",
+    "dex": "meteora",
+    "t": "2026-12-07T09:03:00Z",
+    "usd": "70000",
+    "sol": {
+      "usd": "100",
+      "t": "2026-12-07T09:03:00Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "url": "",
+    "origin": "Synthetic market inputs"
+  },
+  {
+    "pool": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
+    "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "name": "STRK / USDC",
+    "dex": "meteora",
+    "t": "2026-12-07T09:04:00Z",
+    "usd": "68000",
+    "sol": {
+      "usd": "100",
+      "t": "2026-12-07T09:04:00Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "url": "",
+    "origin": "Synthetic market inputs"
+  },
+  {
+    "pool": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
+    "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "name": "STRK / USDC",
+    "dex": "meteora",
+    "t": "2026-12-07T09:05:00Z",
+    "usd": "60000",
+    "sol": {
+      "usd": "100",
+      "t": "2026-12-07T09:05:00Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "url": "",
+    "origin": "Synthetic market inputs"
+  },
+  {
+    "pool": "Eq9tFRMHQ2y7pu9Cp1J8WfQMtQWxCm6KqG3E8XqHAxUg",
+    "mint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+    "name": "STRK / USDC",
+    "dex": "meteora",
+    "t": "2026-12-07T09:06:00Z",
+    "usd": "55000",
+    "sol": {
+      "usd": "100",
+      "t": "2026-12-07T09:06:00Z",
+      "url": "",
+      "series": "Synthetic scenario benchmark"
+    },
+    "url": "",
+    "origin": "Synthetic market inputs"
+  }
+]

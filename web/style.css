@@ -726,7 +726,8 @@ select {
 .legal h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.06; }
 .legal h2 { margin-top: 1.8em; }
 .legal p { line-height: 1.6; overflow-wrap: anywhere; }
-.legal.entry { max-width: 38rem; }
+.welcome { display: grid; align-content: center; min-height: 100svh; }
+.legal.entry { max-width: 38rem; min-height: 0; margin-block: 2rem; }
 .legal.entry img { display: block; margin-bottom: 2rem; }
 .legal button, footer button { white-space: normal; line-height: 1.4; padding: .7rem 1.1rem; }
 .legal a, footer a { text-underline-offset: .18em; }

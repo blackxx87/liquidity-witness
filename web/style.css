@@ -751,3 +751,14 @@ select {
 }
 .operator-brief:empty { display: none; }
 .operator-brief .scan-policy { border-top: 0; margin-top: 0; }
+
+#observed-result .metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+#observed-result .metric {
+  padding: clamp(.8rem, 2vw, 1rem);
+}
+#observed-result .metric b {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}

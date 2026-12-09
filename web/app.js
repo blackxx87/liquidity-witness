@@ -81,13 +81,14 @@ async function api(path, data) {
   return value;
 }
 function navigate() {
-  const id = ["investigate", "lab", "watch", "inspect"].includes(location.hash.slice(1))
-    ? location.hash.slice(1)
-    : "investigate";
-  for (const name of ["investigate", "lab", "watch", "inspect"]) {
-    $(name).hidden = name !== id;
-    if (name === id) $("nav-" + name).setAttribute("aria-current", "page");
-    else $("nav-" + name).removeAttribute("aria-current");
+  const sections = ["investigate", "alert", "lab", "watch", "inspect"];
+  const hash = location.hash.slice(1);
+  const id = sections.includes(hash) ? hash : "investigate";
+  for (const name of sections) $(name).hidden = name !== id;
+  for (const tab of document.querySelectorAll('nav[aria-label="Workspace"] a')) {
+    if (tab.hash === "#" + id) tab.setAttribute("aria-current", "page");
+    else if (id === "alert" && tab.hash === "#investigate") tab.setAttribute("aria-current", "location");
+    else tab.removeAttribute("aria-current");
   }
 }
 $("rule").addEventListener("change", () => {

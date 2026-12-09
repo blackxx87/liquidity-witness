@@ -17,6 +17,21 @@ function renderScan(r) {
   const m = r.selected;
   let html = '<article class="panel"><div class="scan-evidence"><p class="kicker">' + esc(r.source) + '</p><h2>' + esc(headline) +
     '</h2><p>' + esc(explanation) + '</p>';
+  html += '<div class="operator-brief">';
+  const handoff = r.handoff;
+  if (handoff) {
+    html += '<section class="scan-policy"><p class="kicker">Operator handoff</p><h3>' + esc(handoff.action) +
+      '</h3><p>' + esc(handoff.next) + '</p>' +
+      (handoff.percent ? '<p class="source">After the transaction: ' + esc(handoff.remaining) + ' WSOL (' + esc(handoff.percent) + ' of this vault’s previous balance).</p>' : '') + '</section>';
+  }
+  if (r.publication) {
+    const p = r.publication;
+    html += '<details class="fold"><summary>Compare with the published investigation</summary><p>' +
+      'Bitquery identifies a ' + (p.kind === 'trade' ? 'trade' : 'liquidity withdrawal') + ' at ' + date(p.end) + '. The agent searched the pool and minute before this comparison.</p>' +
+      (p.net_change != null ? '<p>Cited transaction: ' + esc(p.before) + ' → ' + esc(p.after) + ' WSOL in the vault. Net change: ' + esc(p.net_change) + ' WSOL.</p>' : '') +
+      '<p>' + link(p.study, "Read the Bitquery investigation") + ' · ' + scanReceipt(p.reference, "Open the cited transaction") + '</p></details>';
+  }
+  html += '</div>';
   if (m) {
     html += '<div class="metrics">' + metric(m.debit, "Wrapped SOL debited") +
       metric(m.before, "Vault balance before (SOL)") +
@@ -51,21 +66,6 @@ function renderScan(r) {
       (r.requested_end ? 'Requested end: ' + date(r.requested_end) + '. ' : '') +
       (r.resume ? 'Resume to read more of the index.' : r.retry_after ? 'Try this investigation again after ' + esc(r.retry_after) + ' seconds.' : 'Check the pool address and the available UTC dates, then start a new investigation.') + '</p>';
   }
-  html += '<div class="operator-brief">';
-  const handoff = r.handoff;
-  if (handoff) {
-    html += '<section class="scan-policy"><p class="kicker">Operator handoff</p><h3>' + esc(handoff.action) +
-      '</h3><p>' + esc(handoff.next) + '</p>' +
-      (handoff.percent ? '<p class="source">After the transaction: ' + esc(handoff.remaining) + ' WSOL (' + esc(handoff.percent) + ' of this vault’s previous balance).</p>' : '') + '</section>';
-  }
-  if (r.publication) {
-    const p = r.publication;
-    html += '<details class="fold"><summary>Compare with the published investigation</summary><p>' +
-      'Bitquery identifies a ' + (p.kind === 'trade' ? 'trade' : 'liquidity withdrawal') + ' at ' + date(p.end) + '. The agent searched the pool and minute before this comparison.</p>' +
-      (p.net_change != null ? '<p>Cited transaction: ' + esc(p.before) + ' → ' + esc(p.after) + ' WSOL in the vault. Net change: ' + esc(p.net_change) + ' WSOL.</p>' : '') +
-      '<p>' + link(p.study, "Read the Bitquery investigation") + ' · ' + scanReceipt(p.reference, "Open the cited transaction") + '</p></details>';
-  }
-  html += '</div>';
   for (const w of r.warnings || []) html += '<p class="warning">' + esc(w) + '</p>';
   html += '<details class="fold"><summary>Sources and search window</summary><p>' +
     link("https://explorer.solana.com/address/" + r.pool, "Pool on Solana Explorer") +
@@ -111,10 +111,6 @@ $("scan-case").onchange = () => {
   clearScan();
   if (own) $("scan-pool").focus();
 };
-$("open-observed").onclick = () => {
-  location.hash = "watch";
-  $("observed-alert").click();
-};
 $("scan-pool").oninput = clearScan;
 $("scan-floor").oninput = clearScan;
 $("scan-end").oninput = clearScan;
@@ -137,7 +133,10 @@ async function runScan(params, resumeButton) {
     const result = await api("/api/pool-scan", params);
     renderScan(result);
     status("scan-status", "");
-    if (!$("investigate").hidden) panel.focus();
+    if (!$("investigate").hidden) {
+      panel.focus({preventScroll: true});
+      panel.scrollIntoView({block: "start"});
+    }
   } catch (error) {
     status("scan-status", error.message, true);
     if (resumeButton) {
@@ -150,32 +149,38 @@ async function runScan(params, resumeButton) {
   }
 }
 
-$("observed-alert").onclick = () => task($("observed-alert"), "observed-status", async () => {
-  const r = await api("/api/observed-alert", {});
+function renderObservedAlert(r) {
   const proof = r.proofs[0];
   const panel = $("observed-result");
   const period = date(r.start.t) + " to " + date(r.end.t);
   const change = "About " + usd(r.approximate_usd) + " of SOL-adjusted reserve decline";
   const policy = "The monitor opened a review at a " + r.percent_threshold + "% decline and a " + usd(r.size_threshold) + " minimum.";
-  let html = '<article class="panel"><p class="kicker">Prospective mainnet observation · 9 December 2026</p><h2>What triggered the live alert?</h2>' +
-    '<p>' + esc(change) + ' (' + esc(r.percent_text) + '). ' + esc(policy) + ' ' + liveCredit + '</p><p class="hint">' + esc(period) +
-    ' · ' + link(poolPage(r.end.pool), "Public pool page") + '</p>';
   const nextAction = proof ? "Escalate the verified withdrawal. Confirm current exit liquidity." : "Keep this alert open and verify source coverage.";
+  const verdict = proof ? "Escalate this withdrawal" : "Keep this alert open";
+  const advice = proof ? "Almost no wrapped SOL remained in the vault. Check whether the pool still has enough liquidity for users to sell." : r.reason;
+  const observedDay = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}).format(new Date(r.start.t));
+  let html = '<article class="panel observed-card"><p class="kicker">Recorded Solana alert · <time>' + esc(observedDay) + '</time></p>' +
+    '<h1 id="alert-decision" tabindex="-1">' + verdict + '</h1><p class="decision-lead">' + esc(advice) + '</p>';
   if (proof) {
-    html += '<h3>Escalate the verified withdrawal</h3><div class="metrics">' +
-      metric(proof.withdrawn, "WSOL withdrawn in the receipt") + metric(proof.remaining, "WSOL left in this vault") + '</div><p>' +
-      date(proof.time) + ' · ' + scanReceipt(proof.signature, "Verify the finalized withdrawal") + '</p>' +
-      '<p>The monitor found this receipt inside the observed interval. Confirm current exit liquidity. The aggregate market estimate covers the pool. The receipt quantifies its wrapped SOL leg. An investor loss would require further evidence.</p>';
-  } else {
-    html += '<p>' + esc(r.reason) + '</p>';
+    html += '<div class="metrics">' + metric(proof.withdrawn, "Wrapped SOL withdrawn") +
+      metric(proof.remaining, "Wrapped SOL left in the vault") + '</div>';
   }
+  html += '<div class="actions alert-actions">' + (proof ? scanReceipt(proof.signature, "Verify the Solana receipt") : '') +
+    '<button id="save-observed" type="button">Save alert handoff</button></div>' +
+    '<p class="alert-signal"><strong>Market signal</strong> Pool reserves fell by about ' + esc(usd(r.approximate_usd)) +
+    ' after adjusting for the SOL price. ' + liveCredit + '</p>';
   const comparisons = r.comparisons.map(item =>
     '<p><strong>' + esc(item.outcome) + '</strong> · ' + esc(item.description) + '<br>' +
     esc(date(item.end)) + ' · ' + link(poolPage(item.pool), 'Public pool page') + '</p>'
   ).join('');
-  panel.innerHTML = html + '<button id="save-observed" type="button">Save alert handoff</button>' +
-    '<details class="fold"><summary>Compare two other decisions from live monitoring</summary>' +
+  html += '<details class="fold"><summary>How the agent checked this alert</summary><p>' +
+    esc(period) + ' · ' + link(poolPage(r.end.pool), "Public pool page") + '</p><p>' +
+    esc(change) + ' (' + esc(r.percent_text) + '). ' + esc(policy) + ' ' + liveCredit + '</p>' +
+    (proof ? '<p>The agent searched the interval without a transaction signature and found the withdrawal at ' + esc(date(proof.time)) +
+      '. The dollar estimate describes the whole pool. The receipt measures its wrapped SOL leg.</p>' : '') +
+    '</details><details class="fold"><summary>Compare two other decisions from live monitoring</summary>' +
     comparisons + '<p class="source">' + liveCredit + '</p></details></article>';
+  panel.innerHTML = html;
   $("save-observed").onclick = () => {
     const lines = ["Liquidity Witness | Recorded live alert", "Pool: " + r.end.pool, period, change + " (" + r.percent_text + ")", policy, nextAction,
       "Powered by CoinGecko API — https://www.coingecko.com/en/api/", poolPage(r.end.pool), r.reason];
@@ -183,5 +188,34 @@ $("observed-alert").onclick = () => task($("observed-alert"), "observed-status",
       "Vault: " + p.vault, "https://explorer.solana.com/tx/" + p.signature);
     saveBlob(new Blob([lines.join("\n") + "\n"], {type:"text/plain;charset=utf-8"}), "liquidity-witness-observed-alert.txt");
   };
-  panel.focus();
-});
+}
+
+async function showObservedAlert() {
+  if (location.hash !== "#alert") return;
+  const panel = $("observed-result");
+  if (panel.hasAttribute("aria-busy")) return;
+  const retry = $("retry-observed");
+  if (!panel.firstElementChild) {
+    panel.setAttribute("aria-busy", "true");
+    retry.hidden = true;
+    status("observed-status", "Checking the recorded Solana transactions…");
+    try {
+      renderObservedAlert(await api("/api/observed-alert", {}));
+      status("observed-status", "");
+    } catch (error) {
+      status("observed-status", error.message, true);
+      retry.hidden = false;
+      if (location.hash === "#alert") retry.focus();
+      return;
+    } finally {
+      panel.removeAttribute("aria-busy");
+    }
+  }
+  if (location.hash === "#alert") {
+    $("alert-decision").focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+}
+$("retry-observed").addEventListener("click", showObservedAlert);
+window.addEventListener("hashchange", showObservedAlert);
+showObservedAlert();

@@ -1,6 +1,6 @@
 # Liquidity Witness
 
-A read-only agent for teams that operate Solana wallet alerts. It checks whether a finalized transaction explains a reserve change, identifies withdrawals that merit review and keeps a case open when the evidence falls short.
+When a Solana pool loses reserves, wallet risk teams need to decide whether to escalate. Liquidity Witness checks the market signal against finalized transactions and hands over the decision with its evidence.
 
 ## Try the demo
 
@@ -10,9 +10,16 @@ Extract the ZIP. On macOS, open **Start Demo.command**. From a terminal with Pyt
 python3 -B -m witness demo --open
 ```
 
-On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice, then select **Accept terms and open workbench**. Each browser has its own watch history. The recorded pool investigations work without an account, wallet or additional Python packages. Live source lookups and historical dollar valuations need internet access. Press Ctrl+C to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
+On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice and select **Accept terms and replay the alert**. The agent rechecks a real withdrawal from the saved Solana records. The replay works offline without a wallet or API key.
 
-**Start with a real alert.** Select **Replay a real reserve alert** on the home screen. During a prospective monitoring run on Solana the agent detected a material reserve drop and found a 119.737499535 WSOL withdrawal inside the 70-second interval. Verify the receipt, check the remaining vault balance and save the handoff. Expand **Compare two other decisions from live monitoring** to see a three-cent decline filtered out and a larger decline that still required investigation. This recorded search runs offline. [Field evidence and method](docs/field-investigations.md)
+**Escalate this withdrawal.** During live monitoring the agent found 119.737499535 wrapped SOL withdrawn in a 70-second interval. Only 0.000000002 remained in that vault. Select **Verify the Solana receipt** to check the decision. Open **Compare two other decisions from live monitoring** to see a three-cent decline filtered out and a larger decline left open. [Field evidence and method](docs/field-investigations.md)
+
+![Real reserve alert, verified withdrawal and link to its Solana receipt](docs/observed-alert.png)
+
+Select **Investigate another pool** to work with other examples or enter your own pool address. You can also go straight to this form from the welcome screen with **Accept terms and choose a pool**. Live source lookups and historical dollar valuations need internet access. Each browser has its own watch history. Press Ctrl+C in the terminal to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
+
+<details>
+<summary>Explore other cases, tools and screenshots</summary>
 
 **Compare a published case.** In **Investigate**, choose **USAOIL** and select **Investigate this pool**. Read the operator handoff and expand **Compare with the published investigation**. Change **Transaction time cutoff** to **One second earlier** and run it again to see which conclusion the earlier evidence supported. Repeat with egglon to investigate a debit that only partly matches its withdrawal. [Five published cases and a live monitoring trial](docs/field-investigations.md)
 
@@ -21,13 +28,13 @@ On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice
 3. **Choose My pool** and paste a PumpSwap or Meteora DAMM v2 address with a wrapped SOL vault. The agent repeats the investigation against live finalized RPC data. By default it scans the minute ending at the latest successful activity. Expand **Time and review threshold** to supply another UTC end time. A partial result lists unchecked transactions. For a temporary interruption, **Resume this window** continues from the same records after the indicated wait. Missing receipt data stays marked as unverified. **Monitor total pool reserves** carries the address into the existing watch.
 4. **Explore the rest of the workbench.** In **Reserve watch**, use **Watch twice** for real aggregate reserve readings or import your own ordered readings. **Investigate largest alert** checks one- and five-interval changes and searches Solana for the largest qualifying decline without receiving a signature. The same verified withdrawal is checked against overlapping alert windows. Only the pool, mint and selected interval are used for source queries. **Rule lab** compares clearance policies on separate mints. **Inspect receipt** lets you check an individual signature or repeat the original SPX6900 valuation.
 
-![Pool investigation entry point](docs/workbench.png)
-
-![Real monitored alert and the finalized withdrawal found in its 70-second interval](docs/observed-alert.png)
+![Welcome screen with both starting options](docs/workbench.png)
 
 ![Comparing two clearance decisions](docs/rule-comparison.png)
 
 ![USAOIL operator handoff and comparison with the public investigation](docs/field-handoff.png)
+
+</details>
 
 ### What was searched?
 

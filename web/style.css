@@ -89,7 +89,7 @@ nav a {
   font-size: .88rem;
 }
 nav a:hover { background: #ffffffbc; }
-nav a[aria-current="page"] {
+nav a[aria-current] {
   color: #fff;
   background: #21475c;
   box-shadow: 0 2px 5px #102d3d24;
@@ -685,7 +685,7 @@ select {
 }
 @media (forced-colors: active) {
   h1 { color: CanvasText; background: none; }
-  nav a[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -3px; }
+  nav a[aria-current] { outline: 2px solid Highlight; outline-offset: -3px; }
 }
 
 #proof-result:not(:empty) {
@@ -708,8 +708,8 @@ select {
 .scan-form summary { cursor: pointer; }
 #scan-result { scroll-margin-block: 1rem; }
 @media (max-width: 560px) {
-  header nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; border-radius: 1rem; }
-  header nav a { justify-content: center; }
+  header nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; border-radius: 1rem; }
+  header nav a { padding: .35rem .18rem; font-size: clamp(.76rem, 3.4vw, .84rem); border-radius: .75rem; }
 }
 
 .scan-policy { margin: 1rem 0; border-top: 1px solid var(--line); padding-top: 1rem; }
@@ -742,7 +742,7 @@ select {
   .market-card dd { margin: .15rem 0 .75rem; }
 }
 
-.field-shortcut { margin-top: .5rem; }
+.field-shortcut { margin-top: 1.1rem; }
 .operator-brief {
   margin: 1rem 0;
   padding: .25rem clamp(.85rem, 2.5vw, 1.5rem) 1rem;
@@ -761,4 +761,82 @@ select {
 #observed-result .metric b {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+
+.legal.entry {
+  width: min(100% - 2rem, 39rem);
+  padding: clamp(1.25rem, 4.2vw, 2.6rem);
+}
+.legal.entry img { height: auto; margin-bottom: 1.35rem; }
+.entry .entry-lead, .decision-lead {
+  font-size: clamp(1rem, 1.55vw, 1.2rem);
+  color: #344f5c;
+  line-height: 1.5;
+}
+.entry-case {
+  display: grid;
+  gap: .2rem;
+  padding: .8rem 1rem;
+  background: #edf5f3;
+  border-inline-start: 3px solid #477c73;
+  border-radius: 0 .65rem .65rem 0;
+}
+.entry-case strong { font-size: 1.03rem; }
+.entry-case span, .entry .entry-policy { font-size: .88rem; color: var(--muted); }
+.entry .entry-policy { margin: 1rem 0 .8rem; }
+.entry-actions { display: flex; gap: .3rem .8rem; flex-wrap: wrap; align-items: center; }
+.lead-action, .alert-actions > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: .72rem 1.2rem;
+  border: 1px solid #183d50;
+  border-radius: .75rem;
+  background: #21495a;
+  color: white;
+  text-decoration: none;
+  text-align: center;
+  font: 750 .93rem/1.4 Manrope, sans-serif;
+  box-shadow: 0 2px 4px #17384a1c;
+}
+.lead-action:hover, .alert-actions > a:hover { background: #123648; color: white; }
+.entry-actions .text-action {
+  min-height: 44px;
+  padding: .55rem .2rem;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: .85rem;
+  text-decoration: underline;
+  text-underline-offset: .2rem;
+}
+#alert { max-width: 54rem; margin: 0 auto; }
+#alert .observed-card { padding: clamp(1rem, 3vw, 2rem); }
+.observed-card h1 { font-size: clamp(1.85rem, 4vw, 3rem); margin-bottom: .6rem; }
+.observed-card h1:focus { outline: none; }
+.observed-card .kicker time { white-space: nowrap; }
+.observed-card .decision-lead { margin-bottom: .9rem; }
+.alert-signal {
+  margin: 0 0 .9rem;
+  padding-inline-start: .75rem;
+  border-inline-start: 3px solid #78a99c;
+  font-size: .9rem;
+}
+.alert-signal strong { display: block; }
+.alert-actions { margin: 1rem 0; }
+.return-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+@media (max-width: 560px) {
+  .legal.entry { margin-block: 1rem; }
+  .entry-actions { display: grid; justify-items: stretch; }
+  .entry-actions .text-action { justify-self: center; }
+  .alert-actions { gap: .4rem; }
+  #observed-result .metrics { gap: .45rem; margin: .65rem 0; }
+  #observed-result .metric { padding: .55rem .8rem; }
+}
+
+@media (max-width: 370px) {
+  header nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  header nav a { padding-inline: .55rem; }
 }

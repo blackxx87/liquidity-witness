@@ -36,13 +36,13 @@
       <section id="investigate" aria-labelledby="investigation-title">
         <div class="intro investigation-intro">
           <div>
-            <p class="kicker">Solana · Wallet operations</p>
-            <h1 id="investigation-title">What moved the reserves?</h1>
-            <p class="lead">Start with a pool. The agent finds a wrapped SOL vault debit, checks the withdrawal evidence and values the move at its historical CoinGecko price.</p>
-            <button type="button" id="open-observed" class="field-shortcut">Replay a real reserve alert</button>
+            <p class="kicker">For wallet risk teams</p>
+            <h1 id="investigation-title">Which liquidity alerts need action?</h1>
+            <p class="lead">See how the agent traced a drop in pool reserves to a Solana withdrawal and flagged it for review</p>
+            <a href="#alert" id="open-observed" class="lead-action field-shortcut">Replay a real reserve alert</a>
           </div>
           <form id="scan-form" class="scan-form">
-            <label>Choose a pool<select id="scan-case">
+            <label>Investigate another pool<select id="scan-case">
               <option value="spx6900">SPX6900 · mainnet replay</option>
               <option value="laura">LAURA · mainnet replay</option>
               <option value="own">My pool · live mainnet</option>
@@ -63,11 +63,17 @@
               <label>Window ending (UTC, optional)<input id="scan-end" type="datetime-local" step="1" /></label>
               <label>Minimum debit value (USD)<input id="scan-floor" type="number" min="0" max="1000000000" step="1" value="1000" required /></label>
             </details>
-            <button class="primary" type="submit">Investigate this pool</button>
+            <button type="submit">Investigate this pool</button>
           </form>
         </div>
         <p class="status" role="status" id="scan-status"></p>
         <div id="scan-result" role="region" aria-label="Investigation result" tabindex="-1"></div>
+      </section>
+      <section id="alert" hidden aria-label="Real reserve alert">
+        <p id="observed-status" class="status" role="status"></p>
+        <button id="retry-observed" type="button" hidden>Retry the replay</button>
+        <div id="observed-result"></div>
+        <a class="return-link" href="#investigate">Investigate another pool</a>
       </section>
       <section id="lab" hidden aria-labelledby="lab-title">
         <div class="intro">
@@ -169,10 +175,8 @@
             Compare real pool reserves in SOL-equivalent terms. CoinGecko’s SOL
             price separates a market move from a change in the dollar benchmark
           </p>
-          <button type="button" id="observed-alert">Replay a real reserve alert</button>
-          <p id="observed-status" role="status" class="status"></p>
+          <a href="#alert" class="field-shortcut lead-action" id="observed-alert">Replay a real reserve alert</a>
         </div>
-        <div id="observed-result" tabindex="-1" aria-label="Recorded live alert"></div>
         <div class="cards">
           <article class="panel">
             <h2>Replay a withdrawal</h2>

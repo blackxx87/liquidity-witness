@@ -1,7 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Open Liquidity Witness</title><link rel="icon" href="/brand/vertrix-symbol.svg"><link rel="stylesheet" href="/style.css"><script defer src="/session.js"></script></head>
-<body class="welcome"><main class="legal entry"><img src="/brand/vertrix-logo-flat.svg" width="135" height="36" alt="VertriX"><p class="kicker">Liquidity Witness · Solana</p><h1>What moved the reserves?</h1>
-<p>Start with a pool. Follow the agent from a reserve change to the transaction and the evidence behind its decision.</p>
-<p>Review the <a href="/terms.html">terms of use</a> and <a href="/privacy.html">privacy notice</a>. Your workbench opens in a private, temporary session.</p>
-<button class="primary" id="accept-terms" data-version="__POLICY_VERSION__">Accept terms and open workbench</button><p role="alert" id="session-error"></p><noscript>Enable JavaScript to use the interactive workbench.</noscript>
-</main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Liquidity Witness · Solana alert investigation</title>
+    <link rel="icon" href="/brand/vertrix-symbol.svg">
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/session.js"></script>
+  </head>
+  <body class="welcome">
+    <main class="legal entry" data-version="__POLICY_VERSION__">
+      <img src="/brand/vertrix-logo-flat.svg" width="135" height="36" alt="VertriX">
+      <p class="kicker">Liquidity Witness · For wallet risk teams</p>
+      <h1>Which liquidity alerts need action?</h1>
+      <p class="entry-lead">When a Solana pool loses reserves, the agent checks the transactions and shows your team whether to escalate</p>
+      <div class="entry-case">
+        <strong>A real withdrawal of 119.74 wrapped SOL</strong>
+        <span>Replay the alert to see what was left and verify the receipt</span>
+      </div>
+      <p class="entry-policy">Review the <a href="/terms.html">terms of use</a> and <a href="/privacy.html">privacy notice</a> before opening your private session</p>
+      <div class="entry-actions">
+        <button class="lead-action" id="accept-replay" type="button">Accept terms and replay the alert</button>
+        <button class="text-action" id="accept-terms" type="button">Accept terms and choose a pool</button>
+      </div>
+      <p role="alert" id="session-error"></p>
+      <noscript>Enable JavaScript to use the interactive workbench.</noscript>
+    </main>
+  </body>
+</html>

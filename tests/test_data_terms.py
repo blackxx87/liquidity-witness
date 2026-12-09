@@ -19,7 +19,7 @@ class DataTerms(unittest.TestCase):
                   [("base_token","solana_"+pool),("quote_token","solana_"+sources.SOL),("dex","pumpswap")]}}}
         with patch.object(sources, "read", side_effect=[reply, {"solana":{"usd":2,"last_updated_at":100}}]):
             reading = sources.sample(pool)
-        with patch.object(withdrawal, "read", return_value={"prices":[[100000,2]]}):
+        with patch.object(withdrawal, "read", return_value={"prices":[[0,2]]}):
             historic = withdrawal.benchmark_at(100)
         for source in [reading, reading["sol"], historic]:
             self.assertEqual(source["attribution"], {"text":"Powered by CoinGecko API","url":"https://www.coingecko.com/en/api/"})

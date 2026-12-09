@@ -73,7 +73,11 @@ async function api(path, data) {
         };
   const res = await fetch(path, options);
   const value = await res.json();
-  if (!res.ok) throw new Error(value.error || "The request failed");
+  if (!res.ok) {
+    const error = new Error(value.error || "The request failed");
+    error.retryAfter = Number(res.headers.get("Retry-After")) || 0;
+    throw error;
+  }
   return value;
 }
 function navigate() {
@@ -336,7 +340,9 @@ function renderLab() {
     b.valid_accept +
     " may clear at your settings. " +
     b.quiet +
-    " below threshold. Both policies cleared " +
+    " below threshold. On these " + (b.tested + b.quiet) + " held-out cases the proposed rule produced " +
+    (a.false_clear === b.false_clear ? "the same number of incorrect clearances" : Math.abs(a.false_clear - b.false_clear) + (a.false_clear > b.false_clear ? " fewer" : " more") + " incorrect clearances") +
+    ". Both policies cleared " +
     lab.same_receipt +
     " eligible held-out cases on the same finalized receipt (zero additional blockchain slots for those cases). This is a selected case study; it does not estimate market-wide accuracy.</p>" +
     '<details class="fold"><summary>How the agent selected a rule</summary><p>The agent searches all 16 combinations of four conditions on five discovery cases and three labelled counterfactual controls (wrong pool, old receipt and unproven source). It minimizes incorrect clearances, then unnecessary open alerts, then the number of conditions. The fitted rule is frozen before validation on different mints.</p>' +
@@ -380,9 +386,10 @@ function renderLab() {
   $("lab-results").hidden = false;
 }
 function download(obj, filename = "liquidity-witness-report.json") {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }),
-  );
+  saveBlob(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }), filename);
+}
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
@@ -426,10 +433,16 @@ $("proof-form").onsubmit = (event) => {
     panel.innerHTML = "<h3>" + esc(r.decision) + '</h3><div class="metrics">' +
       metric(r.units, "Wrapped SOL withdrawn") + metric(r.ending, "SOL left in the vault") + "</div><p>" +
       link("https://explorer.solana.com/tx/" + r.signature, r.source) + " · " + date(r.t) + "</p>" +
-      (price ? "<p>Transfer value " + new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(r.value) + " at $" + number(price.usd) + " per SOL · " + date(price.t) +
-        " · " + link(price.url, "Historical observation") + " · " + liveCredit + "</p>" : "") +
+      (price ? "<p>Estimated transfer value " + scanMoney.format(r.value) + " using the " + date(price.t) + " hourly SOL/USD observation · " + liveCredit + "</p>" +
+        valuationCard(price, r.units, r.value, r.t, r.threshold) : "") +
       "<p>Review threshold " + usd(r.threshold) + ". The valuation covers the wrapped SOL transfer only.</p>" +
-      r.warnings.map(w => '<p class="warning">' + esc(w) + "</p>").join("");
+      r.warnings.map(w => '<p class="warning">' + esc(w) + "</p>").join("") +
+      '<button type="button" id="save-proof">Save this decision</button>';
+    $("save-proof").onclick = () => saveDecision({
+      pool: r.pool, source: r.source, finding: "Verified withdrawal transfer", priority: r.decision,
+      threshold: r.threshold, recorded_at: r.recorded_at, coverage: {}, benchmark: price, usd: r.value,
+      selected: {signature: r.signature, t: r.t, slot: r.slot, debit: r.units}, warnings: r.warnings,
+    });
     panel.focus();
   });
 };
@@ -454,7 +467,7 @@ $("tx-form").onsubmit = (e) => {
       chainHtml(data.receipt, false) +
       (data.market
         ? "<p>Current market · " +
-          link(data.market.url, data.market.name) +
+          link(poolPage(data.market.pool), data.market.name) +
           " · " +
           usd(data.market.usd) +
           " reserves</p>"
@@ -467,7 +480,7 @@ $("tx-form").onsubmit = (e) => {
           "</p>"
         : "") +
       ((data.market || data.benchmark) ? '<p class="source">' + liveCredit + "</p>" : "") +
-      data.warnings
+      marketCard(data.market, data.benchmark) + data.warnings
         .map((v) => '<p class="warning">' + esc(v) + "</p>")
         .join("") +
       "</article>";
@@ -553,10 +566,9 @@ $("pool-form").onsubmit = (e) => {
           "</p>"
         : "") +
       '<p class="source">' +
-      link(o.url, "Pool reserve source") +
-      " · " +
-      link(o.sol.url, "CoinGecko SOL/USD") + " · $" + number(o.sol.usd) + " as of " + date(o.sol.t) + " · " + liveCredit +
-      "</p>" +
+      link(poolPage(o.pool), "Public pool page") + " · " + link(solPage, "CoinGecko SOL/USD") +
+      " · $" + number(o.sol.usd) + " as of " + date(o.sol.t) + " · " + liveCredit +
+      "</p>" + marketCard(o, o.sol) +
       (lastLive.episodes?.length ? "" : investigationHtml(lastLive)) +
       "</article>";
     focusWatchResults();

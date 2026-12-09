@@ -9,11 +9,11 @@ from witness.sources import SourceError, TemporarySourceError
 class PublicEvidence(unittest.TestCase):
     def test_latest_eligible_price(self):
         epoch = 1800000000
-        points = [[(epoch+1)*1000, 200], [(epoch-5)*1000+75, 82], [(epoch-100)*1000, 75]]
+        points = [[(epoch+1)*1000, 200], [epoch*1000, 82], [(epoch-100)*1000, 75]]
         with patch.object(withdrawal, "read", return_value={"prices": points}):
             result = withdrawal.benchmark_at(epoch)
         self.assertEqual(result["usd"], "82")
-        self.assertIn(".075", result["t"])
+        self.assertEqual(result["age_seconds"], 0)
 
     def test_requires_a_timely_unambiguous_price(self):
         epoch = 1800000000

@@ -732,3 +732,12 @@ select {
 .legal button, footer button { white-space: normal; line-height: 1.4; padding: .7rem 1.1rem; }
 .legal a, footer a { text-underline-offset: .18em; }
 #session-error:empty { display: none; }
+
+.market-card dl { display: grid; grid-template-columns: minmax(8em, auto) minmax(0, 1fr); gap: .45rem 1rem; }
+.market-card dt { font-weight: 650; }
+.market-card dd { margin: 0; }
+.market-card dd, .market-card code { overflow-wrap: anywhere; }
+@media (max-width: 580px) {
+  .market-card dl { display: block; }
+  .market-card dd { margin: .15rem 0 .75rem; }
+}

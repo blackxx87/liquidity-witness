@@ -23,6 +23,7 @@ ASSETS = {
     "/style.css": "style.css",
     "/app.js": "app.js",
     "/session.js": "session.js",
+    "/market-evidence.js": "market-evidence.js",
     "/pool-scan.js": "pool-scan.js",
     "/brand/vertrix-logo.svg": "brand/vertrix-logo.svg",
     "/brand/vertrix-logo-flat.svg": "brand/vertrix-logo-flat.svg",

@@ -25,6 +25,8 @@ export WITNESS_DEMO_ORIGIN=https://demo.example.org
 
 The local launcher and Waitress use the same WSGI application. The HTTPS configuration uses a Secure, HttpOnly, host-only session cookie. Watch data is specific to the process. A process restart drops the demo sessions.
 
+A workspace keeps up to four resumable pool investigations and 256 historical observations. Resuming preserves the original window, threshold and verified receipts. After a workspace expires, a previously saved individual decision can still be read offline.
+
 The session limit is 64 workspaces with up to four simultaneous source-backed investigations. Source-backed actions are limited to 20 per visitor and 60 across visitors in a rolling minute. Each action may perform several upstream requests under the engine’s own read budgets. The app reports a busy service or unavailable source so visitors can retry. Configure upstream API credentials, provider budgets and hosting access logs for the actual service.
 
 ## Check the transferred copy

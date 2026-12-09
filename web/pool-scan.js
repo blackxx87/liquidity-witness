@@ -29,25 +29,59 @@ function renderScan(r) {
   html += '</div>';
   if (m) {
     html += '<div class="scan-policy"><h3>' + esc(r.priority) + '</h3><p>' +
-      (r.usd == null ? 'USD valuation unavailable' : scanUsd.format(r.usd) + ' at execution') +
+      (r.usd == null ? 'USD valuation unavailable' : scanUsd.format(r.usd) + ' estimated at the hourly benchmark') +
       ' · Review threshold ' + scanUsd.format(r.threshold) + '</p>';
-    if (r.benchmark) html += '<p class="source">SOL/USD as of ' + date(r.benchmark.t) + ' · ' +
-      link(r.benchmark.url, "Historical price") + ' · ' + liveCredit + '</p>';
+    if (r.benchmark) html += '<p class="source">CoinGecko observation · ' + date(r.benchmark.t) + ' · ' +
+      Math.floor(r.benchmark.age_seconds / 60) + ' min ' + r.benchmark.age_seconds % 60 + ' s before the movement · ' + liveCredit + '</p>' +
+      valuationCard(r.benchmark, m.debit, r.usd, m.t, r.threshold);
     html += '</div>';
   }
   if (c.start) html += '<p class="hint">' + (c.complete ? 'Window checked' : 'Partial window coverage') + ' · ' +
     esc(c.checked) + ' of ' + esc(c.window) + ' indexed successful transactions checked in the selected minute · ' + esc(c.context_checked) + ' earlier checked</p>';
+  if (!c.complete && c.start) {
+    const missing = c.window - c.checked;
+    html += '<p><strong>Partial investigation.</strong> ' + missing + ' indexed transaction' + (missing === 1 ? ' remains' : 's remain') +
+      ' unverified in this minute. ' + (c.index_covers_start === false ? 'The index has not reached the start of the minute. ' : '') +
+      (m ? 'A larger debit may remain outside the checked records. ' : '') +
+      (c.unverifiable ? c.unverifiable + ' cannot be verified from the supplied finalized receipt data. ' : '') +
+      (r.resume ? 'Resume to continue from the saved evidence.' : 'Use a different UTC window or inspect the pool on Solana Explorer.') + '</p>';
+  }
+  if (r.state === "incomplete" && !c.start) {
+    html += '<p>The available index could not establish the transaction window. ' +
+      (r.requested_end ? 'Requested end: ' + date(r.requested_end) + '. ' : '') +
+      (r.resume ? 'Resume to read more of the index.' : r.retry_after ? 'Try this investigation again after ' + esc(r.retry_after) + ' seconds.' : 'Check the pool address and the available UTC dates, then start a new investigation.') + '</p>';
+  }
   for (const w of r.warnings || []) html += '<p class="warning">' + esc(w) + '</p>';
   html += '<details class="fold"><summary>Sources and search window</summary><p>' +
     link("https://explorer.solana.com/address/" + r.pool, "Pool on Solana Explorer") +
     (r.vault ? ' · ' + link("https://explorer.solana.com/address/" + r.vault, "Wrapped SOL vault") : '') + '</p>';
   if (c.start) html += '<p>' + date(c.start) + ' to ' + date(c.end) + ' · ' + c.indexed +
     ' indexed signature records. The agent ranks verified vault debits by amount in the selected minute. By default the window ends at the latest successful pool activity. A partial search may miss a larger debit.</p>';
-  html += '</details><div class="actions"><a id="scan-watch" href="#watch">Monitor total pool reserves</a></div></article>';
+  html += '</details><div class="actions">' +
+    (r.resume ? '<button type="button" id="scan-resume">Resume this window</button>' : '') +
+    '<button type="button" id="save-scan">Save this decision</button><a id="scan-watch" href="#watch">Monitor total pool reserves</a></div></article>';
   $("scan-result").innerHTML = html;
+  $("save-scan").onclick = () => saveDecision(r);
+  if (r.resume) {
+    const button = $("scan-resume");
+    button.onclick = () => runScan({resume:r.resume}, button);
+    setResumeWait(button, r.retry_after);
+  }
   $("scan-watch").onclick = () => { $("pool-id").value = r.pool; };
 }
+let resumeTimer;
+function setResumeWait(button, seconds) {
+  clearTimeout(resumeTimer);
+  if (!(seconds > 0)) return;
+  button.disabled = true;
+  button.textContent = "Resume after " + date(new Date(Date.now() + seconds * 1000));
+  resumeTimer = setTimeout(() => {
+    button.disabled = false;
+    button.textContent = "Resume this window";
+  }, seconds * 1000);
+}
 function clearScan() {
+  clearTimeout(resumeTimer);
   $("scan-result").replaceChildren();
   status("scan-status", "");
 }
@@ -63,9 +97,13 @@ $("scan-floor").oninput = clearScan;
 $("scan-end").oninput = clearScan;
 $("scan-form").onsubmit = async (event) => {
   event.preventDefault();
-  const form = event.currentTarget;
   const params = {case: $("scan-case").value, pool: $("scan-pool").value.trim(), material: Number($("scan-floor").value), end: $("scan-end").value ? $("scan-end").value + "Z" : null};
-  clearScan();
+  await runScan(params);
+};
+async function runScan(params, resumeButton) {
+  const form = $("scan-form");
+  if (resumeButton) resumeButton.disabled = true;
+  else clearScan();
   for (const element of form.elements) element.disabled = true;
   const panel = $("scan-result");
   panel.setAttribute("aria-busy", "true");
@@ -77,8 +115,12 @@ $("scan-form").onsubmit = async (event) => {
     if (!$("investigate").hidden) panel.focus();
   } catch (error) {
     status("scan-status", error.message, true);
+    if (resumeButton) {
+      resumeButton.disabled = false;
+      setResumeWait(resumeButton, error.retryAfter);
+    }
   } finally {
     panel.removeAttribute("aria-busy");
     for (const element of form.elements) element.disabled = false;
   }
-};
+}

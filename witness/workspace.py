@@ -16,6 +16,8 @@ class Workspace:
         self.retired = False
         self.source_requests = deque()
         self.database = None
+        self.decision_quotes = {}
+        self.scans = {}
         self.lock = threading.Lock()
 
     @contextmanager
@@ -29,6 +31,8 @@ class Workspace:
 
     def close(self):
         with self.lock:
+            self.decision_quotes.clear()
+            self.scans.clear()
             if self.database is not None:
                 self.database.close()
                 self.database = None

@@ -9,7 +9,8 @@ from decimal import Decimal
 from .chain import inspect
 from .engine import ROOT, settings
 from .episodes import closing_balance, sol_leg
-from .sources import MARKET_CREDIT, SourceError, TemporarySourceError, cg_config, money, read, transaction
+from .sources import MARKET_CREDIT, SourceError, TemporarySourceError, cg_config, money, read, transaction, utc
+from .workspace import visitor_workspace
 
 SIGNATURE = "5ozro55vq7TRe3ML1ofN622vHZcy1wmpfL19U9z52CdbzaWSAAGEmH3ovHMQ7H9RXEvJKaPJoKAvKV6idJ5cBPQt"
 POOL = "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3"
@@ -17,28 +18,22 @@ POOL = "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3"
 
 def benchmark_at(epoch):
     base, headers = cg_config()
-    url = (base + "/coins/solana/market_chart/range?vs_currency=usd"
-           + f"&from={epoch - 7200}&to={epoch}")
+    hour = epoch - epoch % 3600
+    url = (base + "/coins/solana/market_chart/range?vs_currency=usd&interval=hourly"
+           + f"&from={hour - 3600}&to={epoch}")
     response = read(url, headers=headers)
     if not isinstance(response, dict) or not isinstance(response.get("prices"), list):
         raise SourceError("Historical price response unavailable")
-    prices = {}
-    for point in response["prices"]:
-        if not isinstance(point, list) or len(point) != 2:
-            continue
-        millis, price = point
-        if type(millis) is not int or not (epoch - 7200) * 1000 <= millis <= epoch * 1000:
-            continue
-        value = Decimal(money(price))
-        if value > 0:
-            if millis in prices and prices[millis] != value:
-                raise SourceError("Conflicting historical prices at one timestamp")
-            prices[millis] = value
-    if not prices:
-        raise SourceError("No SOL/USD observation within two hours before the transfer")
-    millis = max(prices)
-    time = datetime.fromtimestamp(millis / 1000, timezone.utc)
-    return {"usd": str(prices[millis]), "t": time.isoformat(timespec="milliseconds"), "url": url, "attribution": MARKET_CREDIT.copy()}
+    values = {Decimal(money(point[1])) for point in response["prices"]
+              if isinstance(point, list) and len(point) == 2
+              and type(point[0]) is int and point[0] == hour * 1000}
+    if len(values) != 1 or min(values) <= 0:
+        raise SourceError("A single positive CoinGecko observation at the event's UTC hour is required")
+    return {
+        "usd": str(values.pop()), "t": datetime.fromtimestamp(hour, timezone.utc).isoformat(timespec="seconds"),
+        "interval": "hourly", "age_seconds": epoch - hour, "retrieved_at": utc(),
+        "url": url, "attribution": MARKET_CREDIT.copy(),
+    }
 
 
 class HistoricalQuotes:
@@ -100,7 +95,19 @@ _quotes = HistoricalQuotes()
 
 
 def cached_benchmark_at(epoch):
-    return _quotes.get(cg_config()[0], epoch, benchmark_at)
+    provider = cg_config()[0]
+    key = (provider, epoch)
+    workspace = visitor_workspace.get()
+    if workspace is None:
+        return _quotes.get(provider, epoch, benchmark_at)
+    with workspace.lock:
+        if key in workspace.decision_quotes:
+            return dict(workspace.decision_quotes[key])
+    quote = _quotes.get(provider, epoch, benchmark_at)
+    with workspace.lock:
+        if key not in workspace.decision_quotes and len(workspace.decision_quotes) >= 256:
+            raise SourceError("This workspace has reached its historical observation limit")
+        return dict(workspace.decision_quotes.setdefault(key, quote))
 
 
 def verify_withdrawal(values):
@@ -122,6 +129,7 @@ def verify_withdrawal(values):
     units = Decimal(leg["amount"]) / scale
     result = {
         "signature": SIGNATURE, "pool": POOL, "source": origin, "t": receipt["t"],
+        "slot": raw["slot"], "recorded_at": utc(),
         "units": str(units), "ending": str(Decimal(closing["amount"]) / scale),
         "threshold": threshold, "benchmark": None, "value": None,
         "decision": "USD threshold unresolved", "warnings": warnings,

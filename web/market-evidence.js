@@ -1,4 +1,8 @@
-const solPage = "https://www.coingecko.com/en/coins/solana";
+const solPrice = "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_last_updated_at=true";
+function publicHour(price) {
+  const t = Date.parse(price.t) / 1000;
+  return "https://api.coingecko.com/api/v3/coins/solana/market_chart/range?vs_currency=usd&interval=hourly&from=" + (t - 1) + "&to=" + (t + 1);
+}
 const poolPage = pool => "https://www.geckoterminal.com/solana/pools/" + encodeURIComponent(pool);
 const evidenceRow = (label, value) => "<dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd>";
 const scanMoney = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD", minimumFractionDigits:2, maximumFractionDigits:2});
@@ -19,8 +23,8 @@ function valuationCard(price, units, value, event, threshold) {
   return '<details class="fold market-card"><summary>Verify the USD estimate</summary>' +
     '<dl>' + rows.map(([k,v]) => evidenceRow(k,v)).join('') + '</dl>' +
     '<p>The agent uses the observation at the start of the transaction’s UTC hour. The saved decision keeps the observation used for this estimate.</p>' +
-    '<p>' + link(solPage + "/historical_data", "Solana price history (daily context)") + ' · ' + liveCredit + '</p>' +
-    '<p class="hint">API request for developers (provider access may be required)</p><code>' + esc(price.url) + '</code></details>';
+    '<p>' + link(publicHour(price), "Check this hourly price on CoinGecko (JSON)") + ' · ' + liveCredit + '</p>' +
+    '<details class="fold"><summary>Original API request for developers</summary><p>Provider access may be required for this endpoint.</p><code>' + esc(price.url) + '</code></details></details>';
 }
 
 function marketCard(pool, sol) {
@@ -30,7 +34,7 @@ function marketCard(pool, sol) {
   if (sol) rows.push(["SOL price (USD)", sol.usd], ["Price observation (UTC)", date(sol.t)]);
   const links = [];
   if (pool) links.push(link(poolPage(pool.pool), "Public pool page"));
-  if (sol) links.push(link(solPage, "Solana on CoinGecko"));
+  if (sol) links.push(link(solPrice, "Current SOL price on CoinGecko (JSON)"));
   return '<details class="fold market-card"><summary>Verify the market observation</summary><dl>' +
     rows.map(([k,v]) => evidenceRow(k,v)).join('') + '</dl><p>' + links.join(' · ') + ' · ' + liveCredit +
     '</p><p class="hint">Public pages show current market context. The values above belong to this observation.</p></details>';
@@ -48,7 +52,7 @@ function saveDecision(r) {
     "Receipt: https://explorer.solana.com/tx/" + r.selected.signature);
   if (r.earlier) lines.push("Earlier withdrawal (outside the window): https://explorer.solana.com/tx/" + r.earlier.signature);
   if (r.benchmark) lines.push(...valuationLines(r.benchmark, r.selected.debit, r.usd, r.selected.t, r.threshold).map(([k,v]) => k + ": " + v),
-    "Source: Powered by CoinGecko API — https://www.coingecko.com/en/api/", "Daily context: " + solPage + "/historical_data");
+    "Source: Powered by CoinGecko API — https://www.coingecko.com/en/api/", "Public hourly observation (JSON): " + publicHour(r.benchmark));
   lines.push(...(r.warnings || []), "This file preserves the decision as observed. A new investigation can use revised provider data.");
   saveBlob(new Blob([lines.join("\n") + "\n"], {type:"text/plain;charset=utf-8"}), "liquidity-witness-" + r.pool.slice(0,8) + "-" + r.recorded_at.replace(/:/g,"-") + ".txt");
 }

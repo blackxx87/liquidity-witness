@@ -566,7 +566,7 @@ $("pool-form").onsubmit = (e) => {
           "</p>"
         : "") +
       '<p class="source">' +
-      link(poolPage(o.pool), "Public pool page") + " · " + link(solPage, "CoinGecko SOL/USD") +
+      link(poolPage(o.pool), "Public pool page") + " · " + link(solPrice, "CoinGecko SOL/USD") +
       " · $" + number(o.sol.usd) + " as of " + date(o.sol.t) + " · " + liveCredit +
       "</p>" + marketCard(o, o.sol) +
       (lastLive.episodes?.length ? "" : investigationHtml(lastLive)) +

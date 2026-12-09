@@ -158,8 +158,9 @@ $("observed-alert").onclick = () => task($("observed-alert"), "observed-status",
   const change = "About " + usd(r.approximate_usd) + " of SOL-adjusted reserve decline";
   const policy = "The monitor opened a review at a " + r.percent_threshold + "% decline and a " + usd(r.size_threshold) + " minimum.";
   let html = '<article class="panel"><p class="kicker">Prospective mainnet observation · 9 December 2026</p><h2>What triggered the live alert?</h2>' +
-    '<p>' + esc(change) + ' (' + esc(r.percent_text) + '). ' + esc(policy) + ' · ' + liveCredit + '</p><p class="hint">' + esc(period) +
+    '<p>' + esc(change) + ' (' + esc(r.percent_text) + '). ' + esc(policy) + ' ' + liveCredit + '</p><p class="hint">' + esc(period) +
     ' · ' + link(poolPage(r.end.pool), "Public pool page") + '</p>';
+  const nextAction = proof ? "Escalate the verified withdrawal. Confirm current exit liquidity." : "Keep this alert open and verify source coverage.";
   if (proof) {
     html += '<h3>Escalate the verified withdrawal</h3><div class="metrics">' +
       metric(proof.withdrawn, "WSOL withdrawn in the receipt") + metric(proof.remaining, "WSOL left in this vault") + '</div><p>' +
@@ -168,9 +169,15 @@ $("observed-alert").onclick = () => task($("observed-alert"), "observed-status",
   } else {
     html += '<p>' + esc(r.reason) + '</p>';
   }
-  panel.innerHTML = html + '<button id="save-observed" type="button">Save alert handoff</button></article>';
+  const comparisons = r.comparisons.map(item =>
+    '<p><strong>' + esc(item.outcome) + '</strong> · ' + esc(item.description) + '<br>' +
+    esc(date(item.end)) + ' · ' + link(poolPage(item.pool), 'Public pool page') + '</p>'
+  ).join('');
+  panel.innerHTML = html + '<button id="save-observed" type="button">Save alert handoff</button>' +
+    '<details class="fold"><summary>Compare two other decisions from live monitoring</summary>' +
+    comparisons + '<p class="source">' + liveCredit + '</p></details></article>';
   $("save-observed").onclick = () => {
-    const lines = ["Liquidity Witness | Recorded live alert", "Pool: " + r.end.pool, period, change + " (" + r.percent_text + ")", policy,
+    const lines = ["Liquidity Witness | Recorded live alert", "Pool: " + r.end.pool, period, change + " (" + r.percent_text + ")", policy, nextAction,
       "Powered by CoinGecko API — https://www.coingecko.com/en/api/", poolPage(r.end.pool), r.reason];
     for (const p of r.proofs) lines.push(date(p.time) + " | Slot " + p.slot, "WSOL withdrawn: " + p.withdrawn, "WSOL remaining in vault: " + p.remaining,
       "Vault: " + p.vault, "https://explorer.solana.com/tx/" + p.signature);

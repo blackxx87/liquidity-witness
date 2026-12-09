@@ -44,13 +44,28 @@ function renderScan(r) {
       ' unverified in this minute. ' + (c.index_covers_start === false ? 'The index has not reached the start of the minute. ' : '') +
       (m ? 'A larger debit may remain outside the checked records. ' : '') +
       (c.unverifiable ? c.unverifiable + ' cannot be verified from the supplied finalized receipt data. ' : '') +
-      (r.resume ? 'Resume to continue from the saved evidence.' : 'Use a different UTC window or inspect the pool on Solana Explorer.') + '</p>';
+      (r.resume ? 'Resume to continue from the saved evidence.' : r.field_case ? 'Inspect the pool on Solana Explorer or choose My pool for a live investigation.' : 'Use a different UTC window or inspect the pool on Solana Explorer.') + '</p>';
   }
   if (r.state === "incomplete" && !c.start) {
     html += '<p>The available index could not establish the transaction window. ' +
       (r.requested_end ? 'Requested end: ' + date(r.requested_end) + '. ' : '') +
       (r.resume ? 'Resume to read more of the index.' : r.retry_after ? 'Try this investigation again after ' + esc(r.retry_after) + ' seconds.' : 'Check the pool address and the available UTC dates, then start a new investigation.') + '</p>';
   }
+  html += '<div class="operator-brief">';
+  const handoff = r.handoff;
+  if (handoff) {
+    html += '<section class="scan-policy"><p class="kicker">Operator handoff</p><h3>' + esc(handoff.action) +
+      '</h3><p>' + esc(handoff.next) + '</p>' +
+      (handoff.percent ? '<p class="source">After the transaction: ' + esc(handoff.remaining) + ' WSOL (' + esc(handoff.percent) + ' of this vault’s previous balance).</p>' : '') + '</section>';
+  }
+  if (r.publication) {
+    const p = r.publication;
+    html += '<details class="fold"><summary>Compare with the published investigation</summary><p>' +
+      'Bitquery identifies a ' + (p.kind === 'trade' ? 'trade' : 'liquidity withdrawal') + ' at ' + date(p.end) + '. The agent searched the pool and minute before this comparison.</p>' +
+      (p.net_change != null ? '<p>Cited transaction: ' + esc(p.before) + ' → ' + esc(p.after) + ' WSOL in the vault. Net change: ' + esc(p.net_change) + ' WSOL.</p>' : '') +
+      '<p>' + link(p.study, "Read the Bitquery investigation") + ' · ' + scanReceipt(p.reference, "Open the cited transaction") + '</p></details>';
+  }
+  html += '</div>';
   for (const w of r.warnings || []) html += '<p class="warning">' + esc(w) + '</p>';
   html += '<details class="fold"><summary>Sources and search window</summary><p>' +
     link("https://explorer.solana.com/address/" + r.pool, "Pool on Solana Explorer") +
@@ -87,17 +102,27 @@ function clearScan() {
 }
 $("scan-case").onchange = () => {
   const own = $("scan-case").value === "own";
+  const published = $("scan-case").selectedOptions[0]?.dataset.published === "true";
+  $("scan-end").closest("label").hidden = published;
+  $("field-moment-label").hidden = !published;
+  $("field-moment").value = "event";
   $("scan-pool-label").hidden = !own;
   $("scan-pool").required = own;
   clearScan();
   if (own) $("scan-pool").focus();
 };
+$("open-observed").onclick = () => {
+  location.hash = "watch";
+  $("observed-alert").click();
+};
 $("scan-pool").oninput = clearScan;
 $("scan-floor").oninput = clearScan;
 $("scan-end").oninput = clearScan;
+$("field-moment").onchange = clearScan;
 $("scan-form").onsubmit = async (event) => {
   event.preventDefault();
-  const params = {case: $("scan-case").value, pool: $("scan-pool").value.trim(), material: Number($("scan-floor").value), end: $("scan-end").value ? $("scan-end").value + "Z" : null};
+  const params = {case: $("scan-case").value, pool: $("scan-pool").value.trim(), material: Number($("scan-floor").value), end: !$("scan-end").closest("label").hidden && $("scan-end").value ? $("scan-end").value + "Z" : null};
+  if (!$("field-moment-label").hidden) params.moment = $("field-moment").value;
   await runScan(params);
 };
 async function runScan(params, resumeButton) {
@@ -124,3 +149,32 @@ async function runScan(params, resumeButton) {
     for (const element of form.elements) element.disabled = false;
   }
 }
+
+$("observed-alert").onclick = () => task($("observed-alert"), "observed-status", async () => {
+  const r = await api("/api/observed-alert", {});
+  const proof = r.proofs[0];
+  const panel = $("observed-result");
+  const period = date(r.start.t) + " to " + date(r.end.t);
+  const change = "About " + usd(r.approximate_usd) + " of SOL-adjusted reserve decline";
+  const policy = "The monitor opened a review at a " + r.percent_threshold + "% decline and a " + usd(r.size_threshold) + " minimum.";
+  let html = '<article class="panel"><p class="kicker">Prospective mainnet observation · 9 December 2026</p><h2>What triggered the live alert?</h2>' +
+    '<p>' + esc(change) + ' (' + esc(r.percent_text) + '). ' + esc(policy) + ' · ' + liveCredit + '</p><p class="hint">' + esc(period) +
+    ' · ' + link(poolPage(r.end.pool), "Public pool page") + '</p>';
+  if (proof) {
+    html += '<h3>Escalate the verified withdrawal</h3><div class="metrics">' +
+      metric(proof.withdrawn, "WSOL withdrawn in the receipt") + metric(proof.remaining, "WSOL left in this vault") + '</div><p>' +
+      date(proof.time) + ' · ' + scanReceipt(proof.signature, "Verify the finalized withdrawal") + '</p>' +
+      '<p>The monitor found this receipt inside the observed interval. Confirm current exit liquidity. The aggregate market estimate covers the pool. The receipt quantifies its wrapped SOL leg. An investor loss would require further evidence.</p>';
+  } else {
+    html += '<p>' + esc(r.reason) + '</p>';
+  }
+  panel.innerHTML = html + '<button id="save-observed" type="button">Save alert handoff</button></article>';
+  $("save-observed").onclick = () => {
+    const lines = ["Liquidity Witness | Recorded live alert", "Pool: " + r.end.pool, period, change + " (" + r.percent_text + ")", policy,
+      "Powered by CoinGecko API — https://www.coingecko.com/en/api/", poolPage(r.end.pool), r.reason];
+    for (const p of r.proofs) lines.push(date(p.time) + " | Slot " + p.slot, "WSOL withdrawn: " + p.withdrawn, "WSOL remaining in vault: " + p.remaining,
+      "Vault: " + p.vault, "https://explorer.solana.com/tx/" + p.signature);
+    saveBlob(new Blob([lines.join("\n") + "\n"], {type:"text/plain;charset=utf-8"}), "liquidity-witness-observed-alert.txt");
+  };
+  panel.focus();
+});

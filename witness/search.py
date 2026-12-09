@@ -197,11 +197,13 @@ def investigate_window(
     return evidence
 
 
-def archived_investigation(folder, key, previous, current):
-    if key in ("pistacio", "qsol", "laura", "spx6900", "spx6900-short"):
+def archived_investigation(folder, key, previous, current, *, index_archive=None):
+    if index_archive is not None or key in ("pistacio", "qsol", "laura", "spx6900", "spx6900-short"):
         from .live import investigate
 
-        archive = json.loads((folder / "indexed-windows.json").read_text())[key]
+        archive = index_archive
+        if archive is None:
+            archive = json.loads((folder / "indexed-windows.json").read_text())[key]
 
         def rpc_read(method, params):
             entry = json.dumps([method, params], sort_keys=True, separators=(",", ":"))

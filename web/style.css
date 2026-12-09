@@ -741,3 +741,13 @@ select {
   .market-card dl { display: block; }
   .market-card dd { margin: .15rem 0 .75rem; }
 }
+
+.field-shortcut { margin-top: .5rem; }
+.operator-brief {
+  margin: 1rem 0;
+  padding: .25rem clamp(.85rem, 2.5vw, 1.5rem) 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+}
+.operator-brief:empty { display: none; }
+.operator-brief .scan-policy { border-top: 0; margin-top: 0; }

@@ -38,13 +38,25 @@
           <div>
             <p class="kicker">Solana · Wallet operations</p>
             <h1 id="investigation-title">What moved the reserves?</h1>
-            <p class="lead">Start with a pool. The agent finds a wrapped SOL vault debit, checks the withdrawal evidence and values the move at its historical CoinGecko price</p>
+            <p class="lead">Start with a pool. The agent finds a wrapped SOL vault debit, checks the withdrawal evidence and values the move at its historical CoinGecko price.</p>
+            <button type="button" id="open-observed" class="field-shortcut">Replay a real reserve alert</button>
           </div>
           <form id="scan-form" class="scan-form">
             <label>Choose a pool<select id="scan-case">
               <option value="spx6900">SPX6900 · mainnet replay</option>
               <option value="laura">LAURA · mainnet replay</option>
               <option value="own">My pool · live mainnet</option>
+              <optgroup label="Published field investigations">
+                <option value="egglon" data-published="true">egglon</option>
+                <option value="lilpepe" data-published="true">LILPEPE</option>
+                <option value="usaoil" data-published="true">USAOIL</option>
+                <option value="vanguard" data-published="true">Vanguard</option>
+                <option value="leverage10" data-published="true">LEVERAGE10</option>
+              </optgroup>
+            </select></label>
+            <label id="field-moment-label" hidden>Transaction time cutoff<select id="field-moment">
+              <option value="event">Published event time</option>
+              <option value="before">One second earlier</option>
             </select></label>
             <label id="scan-pool-label" hidden>Pool address<input id="scan-pool" spellcheck="false" autocomplete="off" placeholder="PumpSwap or Meteora DAMM v2 pool" /></label>
             <details class="scan-options"><summary>Time and review threshold</summary>
@@ -157,7 +169,10 @@
             Compare real pool reserves in SOL-equivalent terms. CoinGecko’s SOL
             price separates a market move from a change in the dollar benchmark
           </p>
+          <button type="button" id="observed-alert">Replay a real reserve alert</button>
+          <p id="observed-status" role="status" class="status"></p>
         </div>
+        <div id="observed-result" tabindex="-1" aria-label="Recorded live alert"></div>
         <div class="cards">
           <article class="panel">
             <h2>Replay a withdrawal</h2>

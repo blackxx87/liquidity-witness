@@ -14,6 +14,7 @@ from .live import (
 )
 from .withdrawal import verify_withdrawal
 from .pool_scan import scan_pool
+from .field_cases import replay_observed_alert
 from .observation_scan import scan_observations
 
 CONTENT_POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
@@ -43,6 +44,8 @@ def dispatch(path, data, cases, reports):
         result = scan_pool(data)
     elif path == "/api/withdrawal":
         result = verify_withdrawal(data.get("config", {}))
+    elif path == "/api/observed-alert":
+        result = replay_observed_alert()
     elif path == "/api/field":
         result = field_replay(
             data.get("config", data), data.get("case", "strk")

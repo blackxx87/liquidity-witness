@@ -1,0 +1,37 @@
+{
+  "egglon": {
+    "name": "egglon",
+    "pool": "7MWhNYzPcsbwkVE1KCRrPENwr32jQmYj8V5q4rogMZfT",
+    "end": 1763177829,
+    "reference": "5aLDcKKknksT3hWiVG25RKUHmNsxCJJm1MXCAHS7yCCAtdB45hFBTW2vVyJJDNGVfDQtJUbPz6y5QTB6gSZ2WVyH",
+    "reference_kind": "withdrawal"
+  },
+  "lilpepe": {
+    "name": "LILPEPE",
+    "pool": "6975MR6EiHTXxKPpZQg4yx6mCR25SAwQcnoFK6yChUdT",
+    "end": 1765617803,
+    "reference": "67E9NGwRtyYWZrF4ewgSpWr8SpKPCjbWM454PyBuWGZdTjhYnNSJDbN3Q245AMNwEduYrEfgEvxz27yDQARPv4Q1",
+    "reference_kind": "withdrawal"
+  },
+  "usaoil": {
+    "name": "USAOIL",
+    "pool": "D6gmNqQhRbecofaNLNuCkaCe4yAwP3xWbALrwtNGtY33",
+    "end": 1773537445,
+    "reference": "5tPNhyuiFStYDZwQfJm2dbVvvfT29X4n2G4z6SB33RWXVnAxxD7HBE76pnYQDWHmGjmyBvPqAUFkCxq61FUavpWU",
+    "reference_kind": "withdrawal"
+  },
+  "vanguard": {
+    "name": "Vanguard",
+    "pool": "9QuZkcXx5xcmCfnLXL7AFTFQg7kNV9CYfVvTKWjePjJS",
+    "end": 1775628000,
+    "reference": "3HVn5xNnDixd83bHkaS8J2xfD2ob2NENTG6rHpshFSVU8TvtbWGUmbyDx36Sc2qq3aGf3eVPzNC3QSr4kYqyG43B",
+    "reference_kind": "trade"
+  },
+  "leverage10": {
+    "name": "LEVERAGE10",
+    "pool": "7u1ryUQ29vtLJvNcqmqb8VMcptp8tTQQ9jKqH95jr5UY",
+    "end": 1781605404,
+    "reference": "4X4p7PVZ9oKUUvenvaQcSfKA2u6s5ik268T3r9kGFjCeb8sCpzGD4QaMpbQhWmjvAPKe3i8CX4TmY7YmCavUTeYr",
+    "reference_kind": "withdrawal"
+  }
+}

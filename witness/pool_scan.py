@@ -7,7 +7,7 @@ from threading import Lock
 from decimal import Decimal
 from time import monotonic
 
-from . import sources
+from . import field_cases, sources
 from .chain import inspect
 from .engine import ROOT, settings
 from .episodes import sol_leg
@@ -19,6 +19,7 @@ from .visitors import DemoError
 CASE_POOLS = {
     "spx6900": "27q5HPiJ9nLpFvDUmfj9bVLmhwcZuCb2uMmR8xRLi9T3",
     "laura": "E1buNqqZjjTajVS5GZ95LwgeKWBnRfHaoux7V77kaqCu",
+    **{name: info["pool"] for name, info in field_cases.FIELD_CASES.items()},
 }
 PAGE, LIMIT = 128, 16
 UNITS = Decimal(10) ** 9
@@ -34,6 +35,8 @@ SOURCE_FAILURES = (
 
 
 def captured_inputs(case, pool):
+    if case in field_cases.FIELD_CASES:
+        return field_cases.load_window(case)
     archive = json.loads((ROOT / "evidence/indexed-windows.json").read_text())[case]
     account, pages = None, []
     for query, result in archive["rpc"].items():
@@ -112,9 +115,9 @@ def movement(tx, row, pool, vault):
         "signature": row["signature"],
         "slot": row["slot"],
         "t": sources.iso(row["blockTime"]),
-        "before": str(Decimal(before) / UNITS),
-        "after": str(Decimal(after) / UNITS),
-        "debit": str(Decimal(before - after) / UNITS),
+        "before": format(Decimal(before) / UNITS, "f"),
+        "after": format(Decimal(after) / UNITS, "f"),
+        "debit": format(Decimal(before - after) / UNITS, "f"),
         "withdrawn": str(Decimal(leg["amount"]) / UNITS) if verified else None,
     }
 
@@ -297,6 +300,8 @@ def investigate_pool(
                 result["warnings"].append(message)
             if progress:
                 progress.invalid[sig] = message
+            elif counter == "checked":
+                coverage["unverifiable"] = coverage.get("unverifiable", 0) + 1
             return None
         coverage[counter] += 1
         if progress:
@@ -360,6 +365,11 @@ def investigate_pool(
 
 
 def scan_pool(options):
+    result = _scan_pool(options)
+    return {**result, "handoff": field_cases.operator_handoff(result)}
+
+
+def _scan_pool(options):
     workspace = visitor_workspace.get()
     if "resume" in options:
         token = options["resume"]
@@ -379,6 +389,16 @@ def scan_pool(options):
     as_of = int(sources.stamp(end)) if end else None
     if as_of is not None and (as_of < 0 or as_of > int(sources.stamp(sources.utc()))):
         raise ValueError("Choose a past UTC time")
+    published = field_cases.FIELD_CASES.get(case)
+    if published:
+        moment = options.get("moment", "event")
+        if moment not in ("event", "before"):
+            raise ValueError("Choose the published event or the previous second")
+        if as_of is None:
+            as_of = published["end"] - int(moment == "before")
+        elif as_of not in (published["end"], published["end"] - 1):
+            raise ValueError("Choose My pool to investigate a different UTC window.")
+
     origin = (
         "Captured finalized RPC records"
         if case != "own"
@@ -460,4 +480,39 @@ def scan_pool(options):
             result["requested_end"] = sources.iso(as_of)
         if isinstance(exc, sources.TemporarySourceError):
             result["retry_after"] = ceil(max(10, exc.retry_after))
+    if published:
+        result["field_case"] = published["name"]
+    if published and as_of == published["end"]:
+        comparison = {
+            "study": field_cases.STUDY,
+            "reference": published["reference"],
+            "kind": published["reference_kind"],
+            "end": sources.iso(published["end"]),
+        }
+        if result.get("vault"):
+            try:
+                cited = fetch(published["reference"])
+                keys = [
+                    k["pubkey"] if isinstance(k, dict) else k
+                    for k in cited["transaction"]["message"]["accountKeys"]
+                ]
+                if (
+                    cited["transaction"]["signatures"][0] == published["reference"]
+                    and cited["blockTime"] == as_of
+                    and cited["meta"]["err"] is None
+                    and pool in keys
+                ):
+                    idx = keys.index(result["vault"])
+                    pre = balance(cited["meta"]["preTokenBalances"], idx)
+                    post = balance(cited["meta"]["postTokenBalances"], idx)
+                    comparison.update(
+                        before=format(Decimal(pre) / UNITS, "f"),
+                        after=format(Decimal(post) / UNITS, "f"),
+                        net_change=format(Decimal(post - pre) / UNITS, "f"),
+                    )
+            except SOURCE_FAILURES:
+                result["warnings"].append(
+                    "Balances for the publication's separate reference could not be verified."
+                )
+        result["publication"] = comparison
     return {**result, "source": origin, "recorded_at": sources.utc()}

@@ -6,9 +6,10 @@ The intended operator is a Solana wallet-risk investigator reviewing a DEX pool 
 
 ## Run the complete workflow
 
-1. Start the local demo using the README. Choose **I agree to the terms · Replay offline evidence** to review a captured alert without live provider calls, or **I agree to the terms · Open live investigation** to work with current public data.
-2. In **Reserve watch**, choose **My pool** and use **Watch twice · 65 s** or capture two readings manually. The second result shows the reserve provider, both reserve readings and timestamps, CoinGecko SOL/USD readings and timestamps, raw and SOL-adjusted movement, both thresholds, and whether a review opened. If both thresholds are met, the agent searches for finalized activity without a supplied transaction signature.
-3. Inspect the receipt and source coverage. Keep the alert open if the evidence is partial or the cause is unresolved. The workbench lets the operator import 2–20 ordered JSON readings or enter a public transaction signature; no organization account or wallet is needed.
+1. Choose **I agree to the terms · Replay the real alert**. This is the recommended first case: a recorded monitoring alert contains a real 119.737499535 WSOL withdrawal and only 0.000000002 WSOL left in its vault. It runs without live provider calls.
+2. Select **Verify the Solana receipt**, then expand **Compare two other decisions from live monitoring**. This shows the receipt behind the main decision and two outcomes that did not trigger the same escalation.
+3. From **The other cases are ready to try**, choose another pool case, compare reserve cases, or open all 12 Rule Lab scenarios. To see automatic transaction discovery, choose **SPX6900** in **Investigate another pool**; the agent receives no transaction signature. Choose **LAURA** to see why a debit outside the selected minute does not close the investigation.
+4. For live use, choose **I agree to the terms · Open live tools**. In **Reserve watch**, select **My pool** and use **Watch twice · 65 s** or capture two readings manually. The result shows both reserve readings and times, CoinGecko SOL/USD readings and times, the raw and SOL-adjusted changes, thresholds, and the decision. A public pool address is enough; no organization account or wallet is needed.
 
 ## Every workbench area serves that decision
 
@@ -36,7 +37,7 @@ All 12 Rule Lab cases are available in the judge-facing case selector and can be
 | Funded pool | Held out | A successfully funded pool with the full source amount retained |
 | Bundled purchase | Held out | A pool opening accompanied by another purchase |
 
-The scenarios combine finalized Solana receipts with modeled market readings. Simulated reserve paths are exercises, not live market outcomes.
+The scenarios combine finalized Solana receipts with modeled market readings. Simulated reserve paths are exercises, not live market outcomes. All 12 cases remain selectable; the judge-facing replay foregrounds the primary real incident so the full case list does not crowd the first screen.
 
 ## What the field evidence establishes
 

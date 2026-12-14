@@ -14,16 +14,24 @@
       <img src="/brand/vertrix-logo-flat.svg" width="135" height="36" alt="VertriX">
       <p class="kicker">Liquidity Witness · For wallet risk teams</p>
       <h1>Which liquidity alerts need action?</h1>
-      <p class="entry-lead">When a Solana pool loses reserves, the agent checks the transactions and shows your team whether to escalate</p>
+      <p class="entry-lead">The agent checks falling Solana pool reserves against finalized transactions before it recommends escalation</p>
       <div class="entry-case">
-        <strong>A real withdrawal of 119.74 wrapped SOL</strong>
-        <span>Replay the alert to see what was left and verify the receipt</span>
+        <strong>Recommended first case · 119.74 WSOL withdrawn</strong>
+        <span>A real monitored alert, its receipt, and two comparison decisions</span>
       </div>
-      <p class="entry-data">The replay uses bundled public Solana records and makes no live provider calls. Live checks use CoinGecko market data and finalized Solana records. No wallet is needed.</p>
-      <p class="entry-policy">Review the <a href="/terms.html">terms of use</a> and <a href="/privacy.html">privacy notice</a> before continuing. Live checks send public pool or transaction identifiers and requested time ranges to their data providers.</p>
+      <details class="judge-route">
+          <summary>Other examples are available after the replay</summary>
+          <ul>
+            <li>Five published pool investigations, including a withdrawal search with no transaction signature supplied</li>
+            <li>Seven reserve-watch replay cases and a live check for a pool you choose</li>
+            <li>All 12 Rule Lab scenarios; market readings are modeled, Solana receipt evidence is real</li>
+          </ul>
+      </details>
+      <p class="entry-data">The replay uses bundled Solana records offline. Live checks use CoinGecko and Solana public data. No wallet is needed.</p>
+      <p class="entry-policy">Review the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy notice</a>. Live checks send public pool or transaction IDs and time ranges to providers.</p>
       <div class="entry-actions">
-        <button class="lead-action" id="accept-replay" type="button">I agree to the terms · Replay offline evidence</button>
-        <button class="text-action" id="accept-terms" type="button">I agree to the terms · Open live investigation</button>
+        <button class="lead-action" id="accept-replay" type="button">I agree to the terms · Replay the real alert</button>
+        <button class="text-action" id="accept-terms" type="button">I agree to the terms · Open live tools</button>
       </div>
       <p role="alert" id="session-error"></p>
       <noscript>Enable JavaScript to use the interactive workbench.</noscript>

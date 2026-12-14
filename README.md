@@ -10,7 +10,9 @@ Extract the ZIP. On macOS, open **Start Demo.command**. From a terminal with Pyt
 python3 -B -m witness demo --open
 ```
 
-On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice. **I agree to the terms · Replay offline evidence** rechecks a real withdrawal from bundled Solana records without live provider calls. **I agree to the terms · Open live investigation** opens the tools for current pool and transaction data. Neither path needs a wallet. Live checks send public pool or transaction identifiers and requested time ranges to the listed providers.
+On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice. **I agree to the terms · Replay the real alert** rechecks a real withdrawal from bundled Solana records without live provider calls. **I agree to the terms · Open live tools** opens the workbench for current pool and transaction data. Neither path needs a wallet. Live checks send public pool or transaction identifiers and requested time ranges to the listed providers.
+
+**Suggested judge route:** start with the recorded 119.737499535 WSOL withdrawal, open **Verify the Solana receipt**, and then expand **Compare two other decisions from live monitoring**. The alert page links to the other investigations, reserve-watch examples and all 12 Rule Lab scenarios. For a second real investigation, choose **SPX6900** to let the agent find the largest debit without a supplied transaction signature; choose **LAURA** to see a withdrawal that falls outside the selected minute and therefore remains unresolved. The Rule Lab market readings are modeled and labeled separately from the real finalized Solana receipts.
 
 [Judge's route map](docs/judge-map.md) explains how the workbench areas, all 12 Rule Lab cases and the field evidence fit the track.
 

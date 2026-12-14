@@ -38,8 +38,8 @@
           <div>
             <p class="kicker">For wallet risk teams</p>
             <h1 id="investigation-title">Which liquidity alerts need action?</h1>
-            <p class="lead">See how the agent traced a drop in pool reserves to a Solana withdrawal and flagged it for review</p>
-            <a href="#alert" id="open-observed" class="lead-action field-shortcut">Replay a real reserve alert</a>
+            <p class="lead">Start with a recorded reserve alert, verify the Solana receipt, then compare two other monitoring decisions</p>
+            <a href="#alert" id="open-observed" class="lead-action field-shortcut">Start here · replay the real alert</a>
           </div>
           <form id="scan-form" class="scan-form">
             <label>Investigate another pool<select id="scan-case">
@@ -54,6 +54,7 @@
                 <option value="leverage10" data-published="true">LEVERAGE10</option>
               </optgroup>
             </select></label>
+            <p class="hint judge-case-hint">Try SPX6900 to see the agent find a debit without a supplied signature, LAURA to see an unresolved cause, or one of the five published investigations</p>
             <label id="field-moment-label" hidden>Transaction time cutoff<select id="field-moment">
               <option value="event">Published event time</option>
               <option value="before">One second earlier</option>
@@ -73,6 +74,16 @@
         <p id="observed-status" class="status" role="status"></p>
         <button id="retry-observed" type="button" hidden>Retry the replay</button>
         <div id="observed-result"></div>
+        <aside class="judge-next panel" aria-labelledby="judge-next-title">
+          <p class="kicker">Continue exploring</p>
+          <h2 id="judge-next-title">The other cases are ready to try</h2>
+          <p>Choose another real pool investigation, compare reserve readings, or inspect every Rule Lab scenario. The workbench keeps the examples and their evidence available</p>
+          <div class="actions">
+            <a href="#investigate">Choose another pool case</a>
+            <a href="#watch">Compare reserve cases</a>
+            <a href="#lab">Explore all 12 rule scenarios</a>
+          </div>
+        </aside>
         <a class="return-link" href="#investigate">Investigate another pool</a>
       </section>
       <section id="lab" hidden aria-labelledby="lab-title">

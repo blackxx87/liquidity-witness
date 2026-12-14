@@ -727,8 +727,9 @@ select {
 .legal h2 { margin-top: 1.8em; }
 .legal p { line-height: 1.6; overflow-wrap: anywhere; }
 .welcome { display: grid; align-content: center; min-height: 100svh; }
-.legal.entry { max-width: 38rem; min-height: 0; margin-block: 2rem; }
-.legal.entry img { display: block; margin-bottom: 2rem; }
+.legal.entry { max-width: 38rem; min-height: 0; margin-block: clamp(.75rem, 2vh, 1.25rem); padding: clamp(1rem, 3vw, 1.6rem); }
+.legal.entry img { display: block; margin-bottom: 1.2rem; }
+.legal.entry h1 { margin-bottom: .7rem; }
 .legal button, footer button { white-space: normal; line-height: 1.4; padding: .7rem 1.1rem; }
 .legal a, footer a { text-underline-offset: .18em; }
 #session-error:empty { display: none; }
@@ -776,15 +777,32 @@ select {
 .entry-case {
   display: grid;
   gap: .2rem;
-  padding: .8rem 1rem;
+  padding: .65rem .85rem;
   background: #edf5f3;
   border-inline-start: 3px solid #477c73;
   border-radius: 0 .65rem .65rem 0;
 }
 .entry-case strong { font-size: 1.03rem; }
 .entry-case span, .entry .entry-policy { font-size: .88rem; color: var(--muted); }
-.entry .entry-policy { margin: 1rem 0 .8rem; }
+.entry .entry-data { margin: .55rem 0; font-size: .84rem; }
+.entry .entry-policy { margin: .55rem 0 .65rem; font-size: .82rem; }
 .entry-actions { display: flex; gap: .3rem .8rem; flex-wrap: wrap; align-items: center; }
+.judge-route {
+  margin: .5rem 0;
+  padding: .1rem .6rem;
+  border: 1px solid #c2d4d5;
+  border-radius: .8rem;
+  background: linear-gradient(115deg, #f1f6f4, #eef4f8);
+}
+.judge-route summary { cursor: pointer; min-height: 38px; display: flex; align-items: center; padding: 5px 8px; font-weight: 700; }
+.judge-route ul { margin: .25rem 0 .2rem; padding-left: 1.25rem; color: var(--muted); font-size: .86rem; }
+.judge-route li + li { margin-top: .45rem; }
+.judge-case-hint { margin: -.45rem 0 0; font-size: .78rem; font-weight: 500; }
+.judge-next { margin: 1.1rem auto; max-width: 54rem; }
+.judge-next h2 { margin-bottom: .5rem; font-size: clamp(1.35rem, 2.3vw, 1.8rem); }
+.judge-next > p:not(.kicker) { max-width: 66ch; }
+.judge-next .actions a { flex: 1 1 12rem; }
+.entry-actions .lead-action { min-height: 44px; padding: .55rem .9rem; }
 .lead-action, .alert-actions > a {
   display: inline-flex;
   align-items: center;

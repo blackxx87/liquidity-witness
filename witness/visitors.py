@@ -46,29 +46,29 @@ class Visitors:
         with self.lock:
             self._retire(key)
 
-    def consent(self, key, version=None):
+    def consent(self, key):
         with self.lock:
             self._expire(self.clock())
             space = self.sessions.get(key)
             if space is None:
                 raise DemoError(409, "Your session ended. Reopen the workbench.")
-            if version is not None:
-                space.accepted = version
             return space.accepted
 
-    def visit(self, key):
+    def visit(self, key, *, accept_version=None):
         with self.lock:
             now = self.clock()
             self._expire(now)
             if self.closed:
                 raise DemoError(503, "The demo is restarting. Reopen the page shortly.", 5)
-            if key in self.sessions:
-                self.sessions[key].last_seen = now
-                return key
-            if len(self.sessions) >= self.capacity:
-                raise DemoError(503, "All demo workspaces are in use. Please try again later.", 60)
-            key = secrets.token_urlsafe(32)
-            self.sessions[key] = Workspace(now)
+            if key not in self.sessions:
+                if len(self.sessions) >= self.capacity:
+                    raise DemoError(503, "All demo workspaces are in use. Please try again later.", 60)
+                key = secrets.token_urlsafe(32)
+                self.sessions[key] = Workspace(now)
+            space = self.sessions[key]
+            space.last_seen = now
+            if accept_version is not None:
+                space.accepted = accept_version
             return key
 
     def _count_source(self, space, now):

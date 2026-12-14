@@ -95,6 +95,13 @@ class Demo:
         item = jar.get(self.cookie)
         return item.value if item else None
 
+    def _visit(self, key, headers, *, accept_version=None):
+        visitor = self.visitors.visit(key, accept_version=accept_version)
+        if visitor != key:
+            cookie = f"{self.cookie}={visitor}; Path=/; HttpOnly; SameSite=Lax"
+            headers.append(("Set-Cookie", cookie + ("; Secure" if self.secure else "")))
+        return visitor
+
     def _get(self, path, key, headers):
         if path in self.policies:
             return "text/html; charset=utf-8", self.policies[path]
@@ -105,10 +112,7 @@ class Demo:
             body = file.read_bytes()
             mime = mimetypes.guess_type(file)[0] or "application/octet-stream"
             if path == "/":
-                visitor = self.visitors.visit(key)
-                if visitor != key:
-                    cookie = f"{self.cookie}={visitor}; Path=/; HttpOnly; SameSite=Lax"
-                    headers.append(("Set-Cookie", cookie + ("; Secure" if self.secure else "")))
+                visitor = self._visit(key, headers)
                 headers.append(("Witness-Terms-Version", self.version))
                 if self.visitors.consent(visitor) != self.version:
                     return "text/html; charset=utf-8", self.entry
@@ -143,7 +147,7 @@ class Demo:
         if path == "/api/session/accept":
             if data.get("version") != self.version:
                 raise DemoError(409, "Reopen the current terms before accepting.")
-            self.visitors.consent(key, self.version)
+            self._visit(key, headers, accept_version=self.version)
             return JSON_MIME, encode({"accepted": self.version})
         if self.visitors.consent(key) != self.version:
             raise DemoError(428, "Read and accept the current terms to open the workbench.")

@@ -22,7 +22,7 @@ On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice
 
 ![Real reserve alert, verified withdrawal and link to its Solana receipt](docs/observed-alert.png)
 
-Select **Investigate another pool** to work with other examples or enter your own pool address. For a live CoinGecko check, open **Reserve watch**, choose **My pool**, enter a supported pool address and select **Watch twice · 65 s**. After the second observation, the result shows pool reserve values, CoinGecko SOL/USD values, the raw and SOL-adjusted changes, the exact thresholds and whether they opened a review. It also names the reserve provider and links the market source. Live source lookups and historical dollar valuations need internet access. Each browser has its own watch history. Press Ctrl+C in the terminal to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
+Select **Investigate another pool** to work with other examples or enter your own pool address. For a live CoinGecko check, open **Reserve watch**, select **Use example** or enter a supported Solana pool address, then select **Watch twice · 65 s**. After the second observation, the result shows pool reserve values, CoinGecko SOL/USD values, the raw and SOL-adjusted changes, the exact thresholds and whether they opened a review. It also names the reserve provider and links the market source. Live source lookups and historical dollar valuations need internet access. Each browser has its own watch history. Press Ctrl+C in the terminal to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
 
 ## Evidence from a broader live cohort
 

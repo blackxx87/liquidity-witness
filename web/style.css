@@ -797,6 +797,11 @@ select {
 .judge-route summary { cursor: pointer; min-height: 38px; display: flex; align-items: center; padding: 5px 8px; font-weight: 700; }
 .judge-route ul { margin: .25rem 0 .2rem; padding-left: 1.25rem; color: var(--muted); font-size: .86rem; }
 .judge-route li + li { margin-top: .45rem; }
+.judge-preview .judge-route { margin-block: .85rem; }
+.judge-preview .judge-route p, .judge-preview .judge-route dl { margin: .5rem .5rem .75rem; font-size: .86rem; }
+.judge-preview .judge-route dt { font-weight: 750; }
+.judge-preview .judge-route dd { margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.judge-preview .entry-actions .text-action { display: inline-flex; align-items: center; }
 .judge-case-hint { margin: -.45rem 0 0; font-size: .78rem; font-weight: 500; }
 .judge-next { margin: 1.1rem auto; max-width: 54rem; }
 .judge-next h2 { margin-bottom: .5rem; font-size: clamp(1.35rem, 2.3vw, 1.8rem); }

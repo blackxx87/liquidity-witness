@@ -150,6 +150,28 @@ class SharedDemo(unittest.TestCase):
         self.assertIn("Max-Age=0", headers["Set-Cookie"])
         self.assertEqual(post("/api/lab", {})[0], 409)
 
+    def test_acceptance_replaces_expired_entry_cookie_only_for_current_terms(self):
+        expired = self.cookie(False)
+        self.now = 31
+        route = "/api/session/accept"
+        acceptance = {"version": self.app.version}
+        self.assertEqual(self.call(route, key=expired, data=acceptance)[0], 403)
+        status, headers, _ = self.call(route, key=expired, origin=self.app.origin,
+                                       data={"version": "old"})
+        self.assertEqual(status, 409)
+        self.assertNotIn("Set-Cookie", headers)
+
+        status, headers, _ = self.call(route, key=expired, origin=self.app.origin,
+                                       data=acceptance)
+        self.assertEqual(status, 200)
+        new_cookie = headers["Set-Cookie"].partition(";")[0]
+        self.assertNotEqual(new_cookie, expired)
+        self.assertIn("; Secure", headers["Set-Cookie"])
+        self.assertIn(b"data-demo>", self.call(key=new_cookie)[2])
+        self.assertEqual(self.call("/api/lab", key=expired, origin=self.app.origin, data={})[0], 409)
+        _, headers, _ = self.call(route, key=new_cookie, origin=self.app.origin, data=acceptance)
+        self.assertNotIn("Set-Cookie", headers)
+
     def test_entry_explains_two_agreement_bound_paths(self):
         status, _, body = self.call()
         self.assertEqual(status, 200)

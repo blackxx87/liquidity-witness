@@ -127,7 +127,7 @@ function preview() {
   $("preview-note").textContent =
     "Synthetic USD reserves · finalized Solana receipt";
 }
-function evidenceHtml(row) {
+function evidenceHtml(row, cfg) {
   const c = row.case,
     r = row.receipt,
     signal = row.outcomes.proof.signal;
@@ -155,11 +155,8 @@ function evidenceHtml(row) {
         )
         .join("") +
       "</div>" +
-      '<p class="source">SOL-adjusted decline: ' +
-      number(signal.pct) +
-      "% · " +
-      usd(signal.size) +
-      " at the later benchmark. This measures a change in valued reserves; its cause requires separate evidence.</p>";
+      '<p class="source">' + esc(adjustedReserveMove(signal, cfg)) +
+      ". Any cause requires separate evidence.</p>" + reserveThresholdSummary(signal, cfg);
   } else if (c.kind === "curve") {
     timeline =
       '<div class="metrics">' +
@@ -325,7 +322,7 @@ function renderLab() {
     '<p class="hint">' +
     esc(compare) +
     '</p><details class="fold"><summary>Inspect the evidence and timeline</summary>' +
-    evidenceHtml(row) +
+    evidenceHtml(row, cfg) +
     "</details></article>" +
     '<article class="panel"><p class="kicker">Validation · separate token mints</p><h2>What changes on held-out cases?</h2>' +
     '<div class="metrics">' +
@@ -525,6 +522,36 @@ function episodesHtml(episodes, showReceipt = true) {
         chainHtml(e.receipt, false) + '</details>' : '') + '</article>';
   }).join('');
 }
+function reserveMagnitude(rounded, result, limit, money = false) {
+  const format = money ? (value) => scanMoney.format(value) : (value) => number(value) + "%";
+  if (!result || (rounded >= limit) === result.met) return format(Math.abs(rounded));
+
+  // Use the backend's decimal text so converting to a float cannot round it back to the threshold.
+  const exact = /^-?(\d+)(?:\.(\d{1,8}))?$/.exec(result.value);
+  if (!exact) return "less than " + format(limit || 0.01);
+  const integer = exact[1].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const value = exact[2] ? integer + "." + exact[2] : integer;
+  return money ? "$" + value : value + "%";
+}
+function adjustedReserveMove(signal, cfg) {
+  if (signal.pct === null || signal.size === null) return "SOL-adjusted reserve change is not calculable from a zero-reserve baseline.";
+  const thresholds = signal.threshold_results;
+  const material = thresholds?.material;
+  const boundaryDisagreement = material && (signal.size >= cfg.material) !== material.met;
+  if (!signal.pct && !signal.size && !boundaryDisagreement) return "No SOL-adjusted movement at the displayed precision";
+  const direction = signal.pct < 0 || signal.size < 0 || material?.value.startsWith("-") ? "increase" : "decline";
+  return "Adjusted reserve " + direction + ": " + reserveMagnitude(signal.pct, thresholds?.drop, cfg.drop) +
+    " · " + reserveMagnitude(signal.size, material, cfg.material, true);
+}
+function reserveThresholdSummary(signal, cfg) {
+  const limits = "Rule: at least " + esc(cfg.drop) + "% and " + usd(cfg.material);
+  const checks = signal.threshold_results;
+  if (!checks) return '<p class="hint">' + limits + '</p>';
+  const statusText = (check) => check.met ? "reached" : "below threshold";
+  return '<p class="hint">' + limits + '<br>' +
+    'Reserve drop: <strong>' + statusText(checks.drop) + '</strong> · USD amount: <strong>' +
+    statusText(checks.material) + '</strong></p>';
+}
 function liveMarketImpact(signal, cfg) {
   if (!signal?.before || !signal?.after) return "";
   const a = signal.before;
@@ -538,11 +565,7 @@ function liveMarketImpact(signal, cfg) {
   const priceSource = b.sol.url
     ? link(b.sol.url, b.sol.url.includes("/simple/price") ? "CoinGecko Simple Price" : "CoinGecko price source")
     : liveCredit;
-  const direction = signal.pct < 0 || signal.size < 0 ? "increase" : "decline";
-  const adjusted = signal.pct || signal.size
-    ? "Adjusted reserve " + direction + ": " + number(Math.abs(signal.pct)) + "% · " +
-      scanMoney.format(Math.abs(signal.size))
-    : "No SOL-adjusted movement at the displayed precision";
+  const adjusted = adjustedReserveMove(signal, cfg);
   const raw = signal.raw_pct
     ? "Raw reserve " + (signal.raw_pct < 0 ? "increase" : "decline") + ": " +
       number(Math.abs(signal.raw_pct)) + "% in USD"
@@ -553,10 +576,9 @@ function liveMarketImpact(signal, cfg) {
       date(b.pool_read_at || b.t) + '</p>' +
     '<p><b>CoinGecko SOL/USD</b> · ' + priceSource + ' · ' + scanMoney.format(a.sol.usd) + ' at ' +
       date(a.sol.t) + ' → ' + scanMoney.format(b.sol.usd) + ' at ' + date(b.sol.t) + '</p>' +
-    '<p>' + raw + ' · ' + adjusted + '</p>' +
-    '<p class="hint">Rule: at least ' + esc(cfg.drop) + '% and ' + usd(cfg.material) +
-      ' · ' + (signal.active ? 'Both thresholds are met; the agent opened a review.' :
-        'No review was opened because at least one threshold was not met.') + '</p>' +
+    '<p>' + raw + ' · ' + esc(adjusted) + '</p>' +
+    reserveThresholdSummary(signal, cfg) +
+    '<p class="hint">' + (signal.active ? 'The agent opened a review.' : 'No review was opened.') + '</p>' +
     '<details class="fold"><summary>Check the calculation</summary>' +
     '<p>Adjusted move = (start reserves ÷ start SOL/USD − end reserves ÷ end SOL/USD) × end SOL/USD.</p>' +
     '<p>Raw inputs: (' + esc(a.usd) + ' ÷ ' + esc(a.sol.usd) + ' − ' +
@@ -621,13 +643,6 @@ $("attach-form").onsubmit = (e) => {
       verified_withdrawal_in_window: "Verified withdrawal inside the window",
       matching_receipt_in_window: "Matching receipt inside the window",
     };
-    const reserveChange =
-      x.signal.pct === null || x.signal.size === null
-        ? "SOL-adjusted reserve change is not calculable from a zero-reserve baseline."
-        : "SOL-adjusted reserve change: " +
-          number(x.signal.pct) +
-          "% · " +
-          usd(x.signal.size);
     $("watch-results").innerHTML =
       '<article class="panel"><h2>Receipt against your window</h2><h3>' +
       esc(
@@ -636,12 +651,8 @@ $("attach-form").onsubmit = (e) => {
           : "Reserve alert thresholds not met",
       ) +
       "</h3><p>" +
-      esc(reserveChange) +
-      "</p><p>Alert thresholds: " +
-      esc(number(x.thresholds.drop)) +
-      "% decline and " +
-      esc(usd(x.thresholds.material)) +
-      " material change.</p><h3>Receipt check · " +
+      esc(adjustedReserveMove(x.signal, x.thresholds)) + "</p>" +
+      reserveThresholdSummary(x.signal, x.thresholds) + "<h3>Receipt check · " +
       esc(receiptStatuses[x.receipt_window.status] || x.receipt_window.status) +
       "</h3><p>Observed " +
       esc(date(x.receipt_window.window_start)) +

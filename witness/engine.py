@@ -76,14 +76,20 @@ def market_signal(a, b, config):
             "pct": None,
             "size": None,
             "raw_pct": None,
+            "threshold_results": None,
             "before": a,
             "after": b,
         }
     # Compare the USD-valued pools in a common SOL numeraire, then price the difference at time B.
     size = (ar / pa - br / pb) * pb
     pct = (1 - (br / pb) / (ar / pa)) * 100
+    threshold_results = {
+        "drop": {"value": str(pct.normalize()), "met": pct >= config["drop"]},
+        "material": {"value": str(size.normalize()), "met": size >= config["material"]},
+    }
     return {
-        "active": pct >= config["drop"] and size >= config["material"],
+        "active": threshold_results["drop"]["met"] and threshold_results["material"]["met"],
+        "threshold_results": threshold_results,
         "pct": round(float(pct), 2),
         "size": round(float(size), 2),
         "raw_pct": round(float(100 * (1 - br / ar)), 2),

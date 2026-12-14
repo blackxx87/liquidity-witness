@@ -176,6 +176,28 @@ class Policy(unittest.TestCase):
         self.assertEqual(s["size"], 2000)
         self.assertTrue(s["active"])
 
+    def test_market_thresholds_report_unrounded_comparisons(self):
+        a, b = copy.deepcopy(BY_ID["late-receipt"]["samples"])
+        a["sol"]["usd"] = b["sol"]["usd"] = "100"
+        cfg = engine.settings({"drop": 5, "material": 500})
+        for before, after, met in (
+            ("10000", "9500.004", (False, False)),
+            ("10000", "9500", (True, True)),
+            ("10000", "9499.996", (True, True)),
+            ("9000", "8500.004", (True, False)),
+            ("11000", "10499.996", (False, True)),
+        ):
+            with self.subTest(before=before, after=after):
+                a["usd"], b["usd"] = before, after
+                result = engine.market_signal(a, b, cfg)
+                thresholds = result["threshold_results"]
+                self.assertEqual((thresholds["drop"]["met"], thresholds["material"]["met"]), met)
+                self.assertEqual(result["active"], all(met))
+                if before == "10000" and after == "9500.004":
+                    self.assertEqual((result["pct"], result["size"]), (5, 500))
+                    self.assertEqual(thresholds["drop"]["value"], "4.99996")
+                    self.assertEqual(thresholds["material"]["value"], "499.996")
+
     def test_data_order_and_identity(self):
         a, b = copy.deepcopy(BY_ID["late-receipt"]["samples"])
         for x, y in [

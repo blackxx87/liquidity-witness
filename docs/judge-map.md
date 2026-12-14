@@ -19,7 +19,7 @@ The intended operator is a Solana wallet-risk investigator reviewing a DEX pool 
 | Inspect receipt | Verify a public finalized transaction and its USD threshold | Solana transaction and balance evidence; CoinGecko historical SOL/USD when available |
 | Rule lab | Compare clearance policies and inspect a case at a time | 12 labeled scenarios; modeled market readings and real finalized Solana receipts |
 
-All 12 Rule Lab cases are in the result, downloadable report, and judge-facing case selector. None is hidden or omitted. Five discovery cases are used to choose the proposed rule. The other seven are held out only from that fitting step, so they can check it independently; judges can still open and inspect every one. “Held out” does not mean removed from the product.
+All 12 Rule Lab cases are available in the judge-facing case selector and can be opened one by one. None is hidden or omitted. Five discovery cases are used to choose the proposed rule. The other seven are held out only from that fitting step, so they can check it independently; judges can still select and inspect every one. “Held out” does not mean removed from the product. The downloadable decision report is for the currently selected case and includes the shared rule-search and validation summary; select another case to create its report.
 
 | Case | Split | What it checks |
 |---|---|---|

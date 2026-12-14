@@ -1,6 +1,7 @@
 """Build the public receipt preview from the same replay used by the workbench."""
 
 import argparse
+from datetime import datetime
 from html import escape
 from pathlib import Path
 from shutil import copyfile
@@ -10,6 +11,10 @@ from .engine import ROOT
 from .field_cases import replay_observed_alert
 
 WORKBENCH = "https://liquidity-witness-judge.onrender.com"
+
+
+def utc_label(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).strftime("%d %b %Y, %H:%M:%S")
 
 
 def build(destination):
@@ -25,8 +30,11 @@ def build(destination):
         "vault": proof["vault"],
         "signature": proof["signature"],
         "start": alert["start"]["t"],
+        "start_label": utc_label(alert["start"]["t"]),
         "end": alert["end"]["t"],
+        "end_label": utc_label(alert["end"]["t"]),
         "time": proof["time"],
+        "time_label": utc_label(proof["time"]),
         "slot": str(proof["slot"]),
     }
     web = ROOT / "web"

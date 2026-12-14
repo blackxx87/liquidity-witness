@@ -15,3 +15,9 @@ services:
         sync: false
       - key: WITNESS_HOST_PRIVACY
         sync: false
+  - type: web
+    name: liquidity-witness-preview
+    runtime: static
+    branch: candidate-1.9.0
+    buildCommand: python3 -B -m witness.judge_preview judge-dist
+    staticPublishPath: ./judge-dist

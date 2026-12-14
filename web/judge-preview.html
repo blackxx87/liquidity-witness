@@ -16,26 +16,26 @@
       <img src="./brand/vertrix-logo-flat.svg" width="135" height="36" alt="VertriX">
       <p class="kicker">Liquidity Witness · Wallet risk teams</p>
       <h1>Escalate this liquidity alert</h1>
-      <p class="entry-lead">The agent found a finalized withdrawal in the alert window by searching the pool’s Solana activity. The vault was almost empty</p>
+      <p class="entry-lead">CoinGecko pool reserves and SOL/USD triggered a review. The agent searched the pool’s Solana activity and found a finalized withdrawal that left the vault nearly empty</p>
       <div class="entry-case">
         <strong>${withdrawn} WSOL withdrawn</strong>
         <span>${remaining} WSOL left in the vault</span>
+      </div>
+      <div class="entry-actions">
+        <a class="lead-action" href="${workbench}/">Run the full demo</a>
+        <a class="text-action" href="https://explorer.solana.com/tx/${signature}">Verify on Solana</a>
       </div>
       <details class="judge-route">
         <summary>Inspect how the agent found it</summary>
         <p>The search used the pool and a 70-second window, with no transaction signature supplied</p>
         <dl>
           <dt>Observation window (UTC)</dt>
-          <dd><time datetime="${start}">${start}</time> to <time datetime="${end}">${end}</time></dd>
+          <dd><time datetime="${start}">${start_label}</time> to <time datetime="${end}">${end_label}</time></dd>
           <dt>Finalized withdrawal (UTC)</dt>
-          <dd><time datetime="${time}">${time}</time> · slot ${slot}</dd>
+          <dd><time datetime="${time}">${time_label}</time> · slot ${slot}</dd>
         </dl>
         <p><a href="https://explorer.solana.com/address/${pool}">Pool</a> · <a href="https://explorer.solana.com/address/${vault}">Wrapped SOL vault</a> · <a href="./solana-receipt.json">Captured receipt (JSON)</a></p>
       </details>
-      <div class="entry-actions">
-        <a class="lead-action" href="${workbench}/">Run the full demo</a>
-        <a class="text-action" href="https://explorer.solana.com/tx/${signature}">Verify on Solana</a>
-      </div>
       <p class="entry-data">Compare three real monitoring decisions with CoinGecko evidence, explore more cases, or check a public pool of your choice. If the workbench has been idle, it can take about a minute to open</p>
       <p class="entry-policy">This preview shows a recorded Solana result. It does not set cookies or call market APIs. Render serves the page under its <a href="https://render.com/privacy">privacy policy</a></p>
     </main>

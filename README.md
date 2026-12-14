@@ -4,7 +4,7 @@ When a Solana pool loses reserves, wallet risk teams need to decide whether to e
 
 ## Try the demo
 
-**Online judge demo:** [Open Liquidity Witness](https://liquidity-witness-judge.onrender.com/). Choose the offline alert replay or the live workbench after reading the terms and privacy notice. The live route sends public pool or transaction identifiers and requested time ranges to its listed providers.
+**Try the real alert:** [Open the judge preview](https://liquidity-witness-preview.onrender.com/) to see the decision and check the Solana receipt immediately. Select **Run the full demo** to open the [workbench](https://liquidity-witness-judge.onrender.com/) with CoinGecko evidence, more cases and live data. The workbench can take about a minute to wake after inactivity. Its live tools send public pool or transaction identifiers and requested time ranges to the listed providers.
 
 Extract the ZIP. On macOS, open **Start Demo.command**. From a terminal with Python 3.10 or newer, run:
 

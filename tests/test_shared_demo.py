@@ -133,6 +133,16 @@ class SharedDemo(unittest.TestCase):
         self.assertIn("Max-Age=0", headers["Set-Cookie"])
         self.assertEqual(post("/api/lab", {})[0], 409)
 
+    def test_entry_explains_two_agreement_bound_paths(self):
+        status, _, body = self.call()
+        self.assertEqual(status, 200)
+        self.assertIn(b"makes no live provider calls", body)
+        self.assertIn(b"Live checks send public pool or transaction identifiers", body)
+        self.assertIn(b"I agree to the terms ", body)
+        terms = self.call("/terms.html")[2]
+        self.assertIn(b"Replay offline evidence", terms)
+        self.assertIn(b"Open live investigation", terms)
+
     def test_erasure_or_absolute_expiry_during_request_is_final(self):
         for erase in (True, False):
             cookie = self.cookie()

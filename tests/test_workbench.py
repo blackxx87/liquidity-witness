@@ -100,6 +100,9 @@ class Policy(unittest.TestCase):
         self.assertFalse(a & b)
         x = engine.run_lab(CASES, REPORTS, {})
         self.assertEqual((x["focus"], x["search"]["examined"]), ("late-receipt", 16))
+        self.assertEqual(len(x["rows"]), 12)
+        self.assertEqual(sum(r["case"]["split"] == "discovery" for r in x["rows"]), 5)
+        self.assertEqual(sum(r["case"]["split"] == "holdout" for r in x["rows"]), 7)
         self.assertEqual(x["holdout"]["mention"]["false_clear"], 5)
         self.assertEqual(x["holdout"]["learned"]["correct"], 7)
         self.assertEqual(x["same_receipt"], 2)
@@ -162,6 +165,17 @@ class Policy(unittest.TestCase):
         s = engine.market_signal(a, b, engine.settings({}))
         self.assertEqual((s["raw_pct"], s["pct"], s["active"]), (50, 0, False))
 
+    def test_coin_gecko_benchmark_can_open_live_review(self):
+        a, b = copy.deepcopy(BY_ID["late-receipt"]["samples"])
+        a["usd"] = b["usd"] = "10000"
+        a["sol"]["usd"] = "100"
+        b["sol"]["usd"] = "120"
+        s = engine.market_signal(a, b, engine.settings({}))
+        self.assertEqual(s["raw_pct"], 0)
+        self.assertEqual(s["pct"], 16.67)
+        self.assertEqual(s["size"], 2000)
+        self.assertTrue(s["active"])
+
     def test_data_order_and_identity(self):
         a, b = copy.deepcopy(BY_ID["late-receipt"]["samples"])
         for x, y in [
@@ -188,15 +202,6 @@ class Policy(unittest.TestCase):
         for n in (1, 50, 75, 79, 80, 90, 99, 100):
             x = engine.run_lab(CASES, REPORTS, {"floor": n})
             self.assertEqual(x["holdout"]["proof"]["false_clear"], 0)
-
-    def test_control_witnesses(self):
-        self.assertEqual(live.flow_bounds(100, 70, 70, "source")["minimum"], 70)
-        self.assertEqual(live.flow_bounds(100, 70, 70, "independent")["maximum"], 0)
-        mixed = live.flow_bounds(100, 70, 70)
-        self.assertEqual([mixed["minimum"], mixed["maximum"]], [0, 70])
-        with self.assertRaises(ValueError):
-            live.flow_bounds(100, 0, 70, "independent")
-
 
 class Market(unittest.TestCase):
     def test_captured_and_imported_series(self):

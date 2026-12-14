@@ -524,6 +524,33 @@ function episodesHtml(episodes, showReceipt = true) {
         chainHtml(e.receipt, false) + '</details>' : '') + '</article>';
   }).join('');
 }
+function liveMarketImpact(signal, cfg) {
+  if (!signal?.before || !signal?.after) return "";
+  const a = signal.before;
+  const b = signal.after;
+  const poolSource = (b.url || "").includes("api.coingecko.com")
+    ? "CoinGecko Onchain API"
+    : (b.url || "").includes("api.geckoterminal.com")
+      ? "GeckoTerminal by CoinGecko"
+      : "CoinGecko market data";
+  const reserveSource = b.url ? link(b.url, poolSource) : esc(poolSource);
+  const priceSource = b.sol.url
+    ? link(b.sol.url, b.sol.url.includes("/simple/price") ? "CoinGecko Simple Price" : "CoinGecko price source")
+    : liveCredit;
+  return '<div class="scan-policy market-impact"><p class="kicker">Live CoinGecko evidence</p>' +
+    '<p><b>Pool reserves</b> · ' + reserveSource + ' · ' + usd(a.usd) + ' at ' +
+      date(a.pool_read_at || a.t) + ' → ' + usd(b.usd) + ' at ' +
+      date(b.pool_read_at || b.t) + '</p>' +
+    '<p><b>CoinGecko SOL/USD</b> · ' + priceSource + ' · ' + usd(a.sol.usd) + ' at ' +
+      date(a.sol.t) + ' → ' + usd(b.sol.usd) + ' at ' + date(b.sol.t) + '</p>' +
+    '<p>Raw reserve change (USD-valued): ' + number(signal.raw_pct) + '% · After SOL-price adjustment: ' +
+      number(signal.pct) + '% / ' + usd(signal.size) + '</p>' +
+    '<p class="hint">Rule: at least ' + esc(cfg.drop) + '% and ' + usd(cfg.material) +
+      ' · ' + (signal.active ? 'Both thresholds are met; the agent opened a review.' :
+        'No review was opened because at least one threshold was not met.') + '</p>' +
+    '<p class="source">Adjusted move = (start reserves ÷ start SOL/USD − end reserves ÷ end SOL/USD) × end SOL/USD. ' +
+      link(poolPage(b.pool), 'Public pool page') + ' · ' + liveCredit + '</p></div>';
+}
 function investigationHtml(result) {
   const scan = result.investigation;
   if (!scan) return "";
@@ -537,6 +564,22 @@ function investigationHtml(result) {
     (scan.temporary ? '<p>Source temporarily unavailable. See Saved alerts for the latest result.</p>' : '') +
     ((scan.history_limited || scan.receipt_limit_reached || scan.missing_receipts || scan.source_error) ? '<p>Coverage is partial. Other transactions may be missing.</p>' : '') + '</div>';
 }
+function liveWatchHtml(result) {
+  const o = result.observation;
+  const s = result.signal;
+  return episodesHtml(result.episodes) +
+    '<article class="panel"><p class="kicker">' +
+    esc(result.action) +
+    '</p><h2>' + esc(o.name) + '</h2><p>' + esc(result.reason) + '</p><p>' +
+    usd(o.usd) + ' reserves · ' + date(o.t) +
+    '</p>' + (s ? '<p>SOL-adjusted decline ' + number(s.pct) + '% · ' + usd(s.size) + '</p>' : '') +
+    liveMarketImpact(s, result.config) +
+    (s ? '' : '<p class="source">' + link(poolPage(o.pool), 'Public pool page') + ' · ' +
+    link(solPrice, 'CoinGecko SOL/USD') + ' · ' + usd(o.sol.usd) + ' as of ' +
+    date(o.sol.t) + ' · ' + liveCredit + '</p>' + marketCard(o, o.sol)) +
+    (result.episodes?.length ? '' : investigationHtml(result)) +
+    '</article>';
+}
 $("pool-form").onsubmit = (e) => {
   e.preventDefault();
   task(e.submitter, "watch-status", async () => {
@@ -545,33 +588,7 @@ $("pool-form").onsubmit = (e) => {
       pool: $("pool-id").value.trim(),
       config: config(),
     });
-    const o = lastLive.observation,
-      s = lastLive.signal;
-    $("watch-results").innerHTML = episodesHtml(lastLive.episodes) +
-      '<article class="panel"><p class="kicker">' +
-      esc(lastLive.action) +
-      "</p><h2>" +
-      esc(o.name) +
-      "</h2><p>" +
-      esc(lastLive.reason) +
-      "</p><p>" +
-      usd(o.usd) +
-      " reserves · " +
-      date(o.t) +
-      "</p>" +
-      (s
-        ? "<p>SOL-adjusted decline " +
-          number(s.pct) +
-          "% · " +
-          usd(s.size) +
-          "</p>"
-        : "") +
-      '<p class="source">' +
-      link(poolPage(o.pool), "Public pool page") + " · " + link(solPrice, "CoinGecko SOL/USD") +
-      " · $" + number(o.sol.usd) + " as of " + date(o.sol.t) + " · " + liveCredit +
-      "</p>" + marketCard(o, o.sol) +
-      (lastLive.episodes?.length ? "" : investigationHtml(lastLive)) +
-      "</article>";
+    $("watch-results").innerHTML = liveWatchHtml(lastLive);
     focusWatchResults();
   });
 };
@@ -606,28 +623,6 @@ $("attach-form").onsubmit = (e) => {
         .join("") +
       chainHtml(x.receipt, false) +
       "</article>";
-  });
-};
-$("flow-form").onsubmit = (e) => {
-  e.preventDefault();
-  task(e.submitter, "inspect-status", async () => {
-    const v = await api("/api/flow", {
-      route: $("funding-route").value,
-      ...Object.fromEntries(
-        ["origin", "other", "deposit"].map((k) => [k, Number($(k).value)]),
-      ),
-    });
-    $("flow-result").textContent =
-      v.minimum +
-      "–" +
-      v.maximum +
-      " of the " +
-      v.deposit +
-      " deposited units can come from the original pool. The remaining unexplained amount is " +
-      v.unexplained_min +
-      "–" +
-      v.unexplained_max +
-      " units.";
   });
 };
 function showSeries(f, switchedWindow = false) {
@@ -854,16 +849,7 @@ $("auto-watch").onclick = async () => {
       btn.textContent = "Watch twice · 65 s";
       await task(btn, "watch-status", async () => {
         const second = await api("/api/pool", { pool, config: c });
-        $("watch-results").innerHTML = episodesHtml(second.episodes) +
-          '<article class="panel"><h2>' +
-          esc(second.observation.name) +
-          "</h2><p>" +
-          esc(second.reason) +
-          "</p><p>" +
-          usd(second.observation.usd) +
-          " · " +
-          date(second.observation.t) + " · " + liveCredit +
-          "</p>" + (second.episodes?.length ? "" : investigationHtml(second)) + "</article>";
+        $("watch-results").innerHTML = liveWatchHtml(second);
       });
     }, 1000);
   } catch (err) {

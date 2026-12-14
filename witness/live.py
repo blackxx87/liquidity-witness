@@ -299,40 +299,6 @@ def compare_own(pool_id, signature, values):
     }
 
 
-def flow_bounds(origin, other, deposit, route="mixed"):
-    if (
-        any(
-            isinstance(v, bool) or not isinstance(v, int) or v < 0 or v > 10**12
-            for v in (origin, other, deposit)
-        )
-        or deposit > origin + other
-    ):
-        raise ValueError(
-            "Use non-negative whole units and a deposit within the available balance"
-        )
-    if route not in ("mixed", "source", "independent"):
-        raise ValueError("Unknown funding route")
-    lo = max(0, deposit - other)
-    hi = min(origin, deposit)
-    if route == "source":
-        if deposit > origin:
-            raise ValueError("The source account cannot fund this transfer")
-        lo = hi = deposit
-    if route == "independent":
-        if deposit > other:
-            raise ValueError("The independent account cannot fund this transfer")
-        lo = hi = 0
-    return {
-        "origin": origin,
-        "other": other,
-        "deposit": deposit,
-        "minimum": lo,
-        "maximum": hi,
-        "unexplained_min": origin - hi,
-        "unexplained_max": origin - lo,
-    }
-
-
 def import_watch(rows, values):
     if not isinstance(rows, list) or not 2 <= len(rows) <= 20:
         raise ValueError("Import 2–20 consecutive observations")

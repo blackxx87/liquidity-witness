@@ -10,13 +10,19 @@ Extract the ZIP. On macOS, open **Start Demo.command**. From a terminal with Pyt
 python3 -B -m witness demo --open
 ```
 
-On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice and select **Accept terms and replay the alert**. The agent rechecks a real withdrawal from the saved Solana records. The replay works offline without a wallet or API key.
+On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice. **I agree to the terms · Replay offline evidence** rechecks a real withdrawal from bundled Solana records without live provider calls. **I agree to the terms · Open live investigation** opens the tools for current pool and transaction data. Neither path needs a wallet. Live checks send public pool or transaction identifiers and requested time ranges to the listed providers.
+
+[Judge's route map](docs/judge-map.md) explains how the workbench areas, all 12 Rule Lab cases and the field evidence fit the track.
 
 **Escalate this withdrawal.** During live monitoring the agent found 119.737499535 wrapped SOL withdrawn in a 70-second interval. Only 0.000000002 remained in that vault. Select **Verify the Solana receipt** to check the decision. Open **Compare two other decisions from live monitoring** to see a three-cent decline filtered out and a larger decline left open. [Field evidence and method](docs/field-investigations.md)
 
 ![Real reserve alert, verified withdrawal and link to its Solana receipt](docs/observed-alert.png)
 
-Select **Investigate another pool** to work with other examples or enter your own pool address. You can also go straight to this form from the welcome screen with **Accept terms and choose a pool**. Live source lookups and historical dollar valuations need internet access. Each browser has its own watch history. Press Ctrl+C in the terminal to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
+Select **Investigate another pool** to work with other examples or enter your own pool address. For a live CoinGecko check, open **Reserve watch**, choose **My pool**, enter a supported pool address and select **Watch twice · 65 s**. After the second observation, the result shows pool reserve values, CoinGecko SOL/USD values, the raw and SOL-adjusted changes, the exact thresholds and whether they opened a review. It also names the reserve provider and links the market source. Live source lookups and historical dollar valuations need internet access. Each browser has its own watch history. Press Ctrl+C in the terminal to stop. [Shared demo and hosting instructions](docs/shared-demo.md)
+
+## Evidence from a broader live cohort
+
+Before seeing future price moves, the monitor selected 61 supported pools and observed 610 comparable windows: nine 65-second windows and one 325-second window per pool. Three windows crossed thresholds; they represented two pools and one repeated withdrawal across overlapping windows. The on-chain review confirmed one withdrawal inside a window and left two 65-second attributions open. This is field evidence for the same liquidity-risk workflow, not a market-wide accuracy estimate. [Protocol, CoinGecko calculations and receipts](docs/prospective-monitoring.md)
 
 <details>
 <summary>Explore other cases, tools and screenshots</summary>
@@ -26,9 +32,7 @@ Select **Investigate another pool** to work with other examples or enter your ow
 1. **Investigate this pool.** Choose **SPX6900** on the home screen. Supply no transaction signature or event minute. The agent reads the pool account, locates its wrapped SOL vault, scans finalized activity and selects the largest observed debit. Open the selected transaction and **Verify the USD estimate** to see the historical CoinGecko observation, its age and the exact calculation. Use **Save this decision** to keep a copy you can reopen offline. The vault lost **324.365296319 wrapped SOL** in a verified withdrawal. Change the review threshold to see the independent dollar decision.
 2. **Try LAURA in the same form.** Its largest debit in the selected minute was **0.001099466 wrapped SOL**. The verified withdrawal of **6.795017022 wrapped SOL** occurred 66 seconds before that debit, outside the review window. Open both transactions and check their slots. The cause stays open.
 3. **Choose My pool** and paste a PumpSwap or Meteora DAMM v2 address with a wrapped SOL vault. The agent repeats the investigation against live finalized RPC data. By default it scans the minute ending at the latest successful activity. Expand **Time and review threshold** to supply another UTC end time. A partial result lists unchecked transactions. For a temporary interruption, **Resume this window** continues from the same records after the indicated wait. Missing receipt data stays marked as unverified. **Monitor total pool reserves** carries the address into the existing watch.
-4. **Explore the rest of the workbench.** In **Reserve watch**, use **Watch twice** for real aggregate reserve readings or import your own ordered readings. **Investigate largest alert** checks one- and five-interval changes and searches Solana for the largest qualifying decline without receiving a signature. The same verified withdrawal is checked against overlapping alert windows. Only the pool, mint and selected interval are used for source queries. **Rule lab** compares clearance policies on separate mints. **Inspect receipt** lets you check an individual signature or repeat the original SPX6900 valuation.
-
-![Welcome screen with both starting options](docs/workbench.png)
+4. **Follow one risk-review workflow.** **Investigate** finds and verifies a pool-vault withdrawal. **Reserve watch** compares live CoinGecko market inputs and investigates a material decline. **Inspect receipt** checks the finalized transaction and historical USD threshold. **Rule lab** compares clearance policies on separate mints using clearly labeled synthetic market inputs and real Solana receipts. Its 12 scenarios exercise different risk-review conditions; they are not counted as live market results. Import your own ordered reserve readings in **Reserve watch**. **Investigate largest alert** searches Solana without being given a signature. The same verified withdrawal is checked against overlapping windows.
 
 ![Comparing two clearance decisions](docs/rule-comparison.png)
 
@@ -53,6 +57,10 @@ The agent checks finalized signatures, program instructions, pool and mint ident
 ## Evidence and privacy
 
 The Rule lab and synthetic Reserve watch exercises use modeled market prices and reserves. The recorded live alert preserves the rounded outcome of an actual CoinGecko-backed monitoring run and the public Solana records required to repeat its transaction search. The recorded pool investigations derive real vault balances from finalized Solana records and request an actual historical benchmark on demand. The transaction records, vault balances, signature histories and account responses come from Solana mainnet. Replay timestamps delimit the exercise. The reserve and price widgets do not reconstruct historical market prices. The real withdrawal check queries a historical price on demand and explicitly labels its receipt source; when RPC is unavailable it can verify the packaged finalized record. The download in Reserve watch contains synthetic observations suitable for the file importer.
+
+## Hackathon build provenance
+
+The software repository's first commit is dated 8 December 2026, within the 1–15 December Long Tail build window. The product workflows and evidence tooling in this repository were built for this entry. The VertriX brand identity predates the event; no earlier product codebase is being submitted as the project.
 
 The browser and personal workbench keep observations and alerts in server memory. Each session expires after 30 minutes idle or 12 hours in total. Use **End session and erase history** at any time. Imported readings are processed for the request. Live investigations send public identifiers or time ranges to the relevant provider. The [terms of use](web/terms.html) and [privacy notice](web/privacy.html) describe the operator, sources and controls.
 

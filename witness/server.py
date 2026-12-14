@@ -5,7 +5,6 @@ from .engine import field_replay, run_lab
 from .sources import stamp
 from .live import (
     compare_own,
-    flow_bounds,
     history,
     import_watch,
     inspect_live,
@@ -54,13 +53,6 @@ def dispatch(path, data, cases, reports):
         result = scan_observations(data["rows"], data.get("config", {}))
     elif path == "/api/import":
         result = import_watch(data["rows"], data.get("config", {}))
-    elif path == "/api/flow":
-        result = flow_bounds(
-            data["origin"],
-            data["other"],
-            data["deposit"],
-            data.get("route", "mixed"),
-        )
     elif path == "/api/transaction":
         result = inspect_live(data["signature"], data.get("config", {}))
     elif path == "/api/pool":

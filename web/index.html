@@ -26,9 +26,9 @@
         </a>
         <nav aria-label="Workspace">
           <a href="#investigate" id="nav-investigate">Investigate</a
-          ><a href="#lab" id="nav-lab">Rule lab</a
           ><a href="#watch" id="nav-watch">Reserve watch</a
-          ><a href="#inspect" id="nav-inspect">Inspect receipt</a>
+          ><a href="#inspect" id="nav-inspect">Inspect receipt</a
+          ><a href="#lab" id="nav-lab">Rule lab</a>
         </nav>
       </div>
     </header>
@@ -84,6 +84,7 @@
               A pool loses reserves. A migration receipt turns up. Should your
               wallet clear the alert?
             </p>
+            <p class="hint">All 12 replay cases are included. Five discovery cases fit the proposed rule; seven cases from mints excluded from fitting test it.</p>
             <div class="actions"><a id="open-proof" href="#inspect">Verify a real withdrawal →</a></div>
           </div>
           <article class="preview">
@@ -298,52 +299,6 @@
         </article>
         <p class="status" role="status" id="inspect-status"></p>
         <div id="inspect-results"></div>
-        <details class="panel fold">
-          <summary>Try a mixed-funds example</summary>
-          <p>
-            Illustrative units. When earlier funds share an account, more than
-            one origin can fit exactly the same deposit
-          </p>
-          <form id="flow-form">
-            <label
-              >Evidence about the funding account<select id="funding-route">
-                <option value="mixed">Funds mixed in one account</option>
-                <option value="source">
-                  Direct transfer from the original pool
-                </option>
-                <option value="independent">
-                  Transfer from an independent account
-                </option>
-              </select></label
-            >
-            <div class="formgrid">
-              <label
-                >From the original pool<input
-                  type="number"
-                  required
-                  id="origin"
-                  min="0"
-                  value="100" /></label
-              ><label
-                >Other available funds<input
-                  type="number"
-                  required
-                  id="other"
-                  min="0"
-                  value="70" /></label
-              ><label
-                >Deposited at destination<input
-                  type="number"
-                  required
-                  id="deposit"
-                  min="0"
-                  value="70"
-              /></label>
-            </div>
-            <button>Calculate possible origins</button>
-          </form>
-          <p id="flow-result" role="status"></p>
-        </details>
       </section>
     </main>
     <footer>

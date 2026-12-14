@@ -51,6 +51,23 @@ class SharedDemo(unittest.TestCase):
                 self.assertEqual(conn.execute("SELECT count(*) FROM incidents").fetchone()[0], expected)
         self.assertIsNone(live.visitor_workspace.get())
 
+    def test_security_headers_match_transport_and_disable_unused_capabilities(self):
+        status, headers, _ = self.call("/terms.html")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Strict-Transport-Security"], "max-age=31536000")
+        self.assertEqual(headers["Permissions-Policy"], "camera=(), geolocation=(), microphone=()")
+
+        local_visitors = Visitors(clock=lambda: self.now, capacity=2, idle=30)
+        local_app = Demo("http://127.0.0.1:8099", visitors=local_visitors)
+        try:
+            replies = []
+            local_app({"HTTP_HOST": "127.0.0.1:8099", "PATH_INFO": "/terms.html",
+                       "REQUEST_METHOD": "GET", "HTTP_COOKIE": ""},
+                      lambda response, headers: replies.append((response, dict(headers))))
+            self.assertNotIn("Strict-Transport-Security", replies[0][1])
+        finally:
+            local_app.close()
+
     def test_origins_expiry_and_reopening(self):
         token = self.cookie()
         self.assertEqual(self.call(host="localhost")[0], 403)

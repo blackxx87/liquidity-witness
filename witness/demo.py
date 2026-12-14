@@ -159,7 +159,10 @@ class Demo:
 
     def __call__(self, env, start_response):
         headers = [("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
-                   ("Content-Security-Policy", server.CONTENT_POLICY), ("X-Content-Type-Options", "nosniff")]
+                   ("Content-Security-Policy", server.CONTENT_POLICY), ("X-Content-Type-Options", "nosniff"),
+                   ("Permissions-Policy", "camera=(), geolocation=(), microphone=()")]
+        if self.secure:
+            headers.append(("Strict-Transport-Security", "max-age=31536000"))
         status = HTTPStatus.OK
         mime = JSON_MIME
         try:

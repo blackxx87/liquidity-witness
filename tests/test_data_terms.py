@@ -112,6 +112,36 @@ class DataTerms(unittest.TestCase):
                     finally:
                         app.close()
 
+    def test_render_origin_is_used_when_no_explicit_origin_is_set(self):
+        self.assertEqual(
+            demo.configured_origin({"RENDER_EXTERNAL_URL": "https://lw.onrender.com"}),
+            "https://lw.onrender.com",
+        )
+        self.assertEqual(
+            demo.configured_origin({
+                "WITNESS_DEMO_ORIGIN": "https://custom.example",
+                "RENDER_EXTERNAL_URL": "https://lw.onrender.com",
+            }),
+            "https://custom.example",
+        )
+
+    def test_render_configuration_builds_secure_app_with_server_side_key(self):
+        notice = "Render hosts this demo in Singapore; service logs are retained for seven days."
+        env = {
+            "RENDER_EXTERNAL_URL": "https://lw.onrender.com",
+            "COINGECKO_PRO_API_KEY": "test-only-placeholder",
+            "WITNESS_DISPLAY_AUTHORIZATION": "pro",
+            "WITNESS_HOST_PRIVACY": notice,
+        }
+        with patch.dict("os.environ", env, clear=True):
+            app = demo.create_app()
+            try:
+                self.assertEqual(app.origin, "https://lw.onrender.com")
+                self.assertTrue(app.secure)
+                self.assertIn(notice.encode(), app.policies["/privacy.html"])
+            finally:
+                app.close()
+
     def test_cli_reconnects_to_same_watch_and_erases_it(self):
         rows = engine.field_replay({}, "spx6900")["readings"][-2:]
         pool = rows[0]["pool"]

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: liquidity-witness-judge
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: "python -m pip install --only-binary=:all: --require-hashes -r requirements-hosting.txt"
+    startCommand: "waitress-serve --listen=0.0.0.0:$PORT --threads=8 --max-request-body-size=65536 --outbuf-overflow=16777216 --call witness.demo:create_app"
+    healthCheckPath: /terms.html
+    envVars:
+      - key: WITNESS_DISPLAY_AUTHORIZATION
+        value: pro
+      - key: COINGECKO_PRO_API_KEY
+        sync: false
+      - key: WITNESS_HOST_PRIVACY
+        sync: false

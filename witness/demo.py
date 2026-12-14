@@ -32,6 +32,11 @@ def encode(value):
     return json.dumps(value, allow_nan=False, ensure_ascii=False).encode()
 
 
+def configured_origin(environ):
+    return (environ.get("WITNESS_DEMO_ORIGIN", "").strip()
+            or environ.get("RENDER_EXTERNAL_URL", "").strip())
+
+
 class Demo:
     def __init__(self, origin, *, visitors=None, hosting_notice=None):
         parts = urlsplit(origin)
@@ -189,7 +194,7 @@ class Demo:
 
 
 def create_app():
-    origin = os.environ.get("WITNESS_DEMO_ORIGIN", "")
+    origin = configured_origin(os.environ)
     if not origin.startswith("https://"):
         raise ValueError("Set WITNESS_DEMO_ORIGIN to the browser-facing HTTPS origin")
     notice = os.environ.get("WITNESS_HOST_PRIVACY", "").strip()

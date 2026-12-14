@@ -538,14 +538,22 @@ function liveMarketImpact(signal, cfg) {
   const priceSource = b.sol.url
     ? link(b.sol.url, b.sol.url.includes("/simple/price") ? "CoinGecko Simple Price" : "CoinGecko price source")
     : liveCredit;
+  const direction = signal.pct < 0 || signal.size < 0 ? "increase" : "decline";
+  const adjusted = signal.pct || signal.size
+    ? "Adjusted reserve " + direction + ": " + number(Math.abs(signal.pct)) + "% · " +
+      scanMoney.format(Math.abs(signal.size))
+    : "No SOL-adjusted movement at the displayed precision";
+  const raw = signal.raw_pct
+    ? "Raw reserve " + (signal.raw_pct < 0 ? "increase" : "decline") + ": " +
+      number(Math.abs(signal.raw_pct)) + "% in USD"
+    : "Raw USD reserve change: 0%";
   return '<div class="scan-policy market-impact"><p class="kicker">Live CoinGecko evidence</p>' +
     '<p><b>Pool reserves</b> · ' + reserveSource + ' · ' + scanMoney.format(a.usd) + ' at ' +
       date(a.pool_read_at || a.t) + ' → ' + scanMoney.format(b.usd) + ' at ' +
       date(b.pool_read_at || b.t) + '</p>' +
     '<p><b>CoinGecko SOL/USD</b> · ' + priceSource + ' · ' + scanMoney.format(a.sol.usd) + ' at ' +
       date(a.sol.t) + ' → ' + scanMoney.format(b.sol.usd) + ' at ' + date(b.sol.t) + '</p>' +
-    '<p>Raw reserve change (USD-valued): ' + number(signal.raw_pct) + '% · After SOL-price adjustment: ' +
-      number(signal.pct) + '% / ' + usd(signal.size) + '</p>' +
+    '<p>' + raw + ' · ' + adjusted + '</p>' +
     '<p class="hint">Rule: at least ' + esc(cfg.drop) + '% and ' + usd(cfg.material) +
       ' · ' + (signal.active ? 'Both thresholds are met; the agent opened a review.' :
         'No review was opened because at least one threshold was not met.') + '</p>' +
@@ -577,7 +585,7 @@ function liveWatchHtml(result) {
     esc(result.action) +
     '</p><h2>' + esc(o.name) + '</h2><p>' + esc(result.reason) + '</p><p>' +
     usd(o.usd) + ' reserves · ' + date(o.t) +
-    '</p>' + (s ? '<p>SOL-adjusted decline ' + number(s.pct) + '% · ' + usd(s.size) + '</p>' : '') +
+    '</p>' +
     liveMarketImpact(s, result.config) +
     (s ? '' : '<p class="source">' + link(poolPage(o.pool), 'Public pool page') + ' · ' +
     link(solPrice, 'CoinGecko SOL/USD') + ' · ' + usd(o.sol.usd) + ' as of ' +

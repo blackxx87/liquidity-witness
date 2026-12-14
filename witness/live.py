@@ -288,14 +288,74 @@ def compare_own(pool_id, signature, values):
         "mint": samples[0]["mint"],
         "samples": samples,
     }
+    receipt_window = assess_receipt_window(samples, r)
     return {
         "signal": signal,
+        "thresholds": {"drop": cfg["drop"], "material": cfg["material"]},
+        "receipt_window": receipt_window,
         "attribution": MARKET_CREDIT.copy(),
         "receipt": r,
         "decisions": {m: evaluate(case, r, cfg, m) for m in (cfg["rule"], "proof")}
         if signal["active"]
         else {},
         "action": "review" if signal["active"] else "quiet",
+    }
+
+
+def assess_receipt_window(samples, receipt):
+    """Compare receipt time and identity with a reserve window, without claiming cause."""
+    start, end = samples
+    receipt_time = stamp(receipt["t"])
+    start_time, end_time = stamp(start["t"]), stamp(end["t"])
+    inside_window = start_time < receipt_time <= end_time
+    pool_match = receipt.get("pool") == end["pool"]
+    mint_match = receipt.get("mint") == end["mint"]
+    identity_known = receipt.get("pool") is not None and receipt.get("mint") is not None
+
+    reasons = []
+    if receipt_time <= start_time:
+        reasons.append("The receipt predates the observation window.")
+    elif receipt_time > end_time:
+        reasons.append("The receipt occurred after the observation window.")
+    if not identity_known:
+        reasons.append("The receipt does not identify a pool and token that can be compared.")
+    else:
+        if not pool_match:
+            reasons.append("The receipt belongs to a different pool.")
+        if not mint_match:
+            reasons.append("The receipt concerns a different token.")
+    if not receipt.get("success"):
+        reasons.append("The transaction did not complete successfully.")
+
+    if not inside_window:
+        status = "outside_window"
+    elif not identity_known:
+        status = "identity_unverified"
+    elif not (pool_match and mint_match):
+        status = "different_identity"
+    elif not receipt.get("success"):
+        status = "failed_transaction"
+    elif receipt.get("outcome") == "withdrawal":
+        status = "verified_withdrawal_in_window"
+        reasons.append(
+            "A verified withdrawal matches this pool and token inside the window; "
+            "it supports review but does not by itself explain the full aggregate reserve change."
+        )
+    else:
+        status = "matching_receipt_in_window"
+        reasons.append(
+            "Pool, token, and timing match; this receipt alone does not establish the cause "
+            "of an aggregate reserve change."
+        )
+
+    return {
+        "status": status,
+        "inside_window": inside_window,
+        "pool_match": pool_match,
+        "mint_match": mint_match,
+        "window_start": start["t"],
+        "window_end": end["t"],
+        "reasons": reasons,
     }
 
 

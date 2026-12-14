@@ -600,14 +600,39 @@ $("attach-form").onsubmit = (e) => {
       signature: $("attach-sig").value.trim(),
       config: config(),
     });
+    const receiptStatuses = {
+      outside_window: "Outside the observation window",
+      identity_unverified: "Pool or token identity unavailable",
+      different_identity: "Different pool or token",
+      failed_transaction: "Transaction failed",
+      verified_withdrawal_in_window: "Verified withdrawal inside the window",
+      matching_receipt_in_window: "Matching receipt inside the window",
+    };
     $("watch-results").innerHTML =
-      '<article class="panel"><h2>Receipt against your window</h2><p>' +
+      '<article class="panel"><h2>Receipt against your window</h2><h3>' +
       esc(
         x.signal.active
-          ? "Reserve thresholds crossed"
-          : "Below alert thresholds",
+          ? "Reserve alert thresholds crossed"
+          : "Reserve alert thresholds not met",
       ) +
-      "</p>" +
+      "</h3><p>SOL-adjusted reserve change: " +
+      esc(number(x.signal.pct)) +
+      "% · " +
+      esc(usd(x.signal.size)) +
+      "</p><p>Alert thresholds: " +
+      esc(number(x.thresholds.drop)) +
+      "% decline and " +
+      esc(usd(x.thresholds.material)) +
+      " material change.</p><h3>Receipt check · " +
+      esc(receiptStatuses[x.receipt_window.status] || x.receipt_window.status) +
+      "</h3><p>Observed " +
+      esc(date(x.receipt_window.window_start)) +
+      " to " +
+      esc(date(x.receipt_window.window_end)) +
+      ".</p>" +
+      x.receipt_window.reasons
+        .map((reason) => "<p>" + esc(reason) + "</p>")
+        .join("") +
       '<p class="source">' + liveCredit + "</p>" +
       Object.entries(x.decisions)
         .map(

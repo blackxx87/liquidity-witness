@@ -10,6 +10,55 @@ from witness.watch_client import end_shared_watch, watch_client
 
 
 class DataTerms(unittest.TestCase):
+    def test_attached_receipt_reports_window_and_identity_independently_of_alert(self):
+        rows = engine.field_replay({}, "spx6900")["readings"][-2:]
+        unrelated_signature = (
+            "SXbt81edGTJ1xKpQssc8hHkhU94UAuCDhqVTfb1A8Fc5TgZEr22YAKoRbGkjaRNmuotbzdJSbYW2pAipoSPajku"
+        )
+        unrelated = json.loads(
+            (engine.ROOT / "evidence" / "transactions" / (unrelated_signature + ".json")).read_bytes()
+        )
+        with patch.object(live, "connect") as connect, patch.object(
+            live, "transaction", return_value=unrelated
+        ):
+            connection = connect.return_value.__enter__.return_value
+            connection.execute.return_value.fetchall.return_value = [
+                (json.dumps(row),) for row in reversed(rows)
+            ]
+            quiet = live.compare_own(
+                rows[0]["pool"],
+                unrelated_signature,
+                {"drop": 100, "material": 1_000_000_000},
+            )
+        check = quiet["receipt_window"]
+        self.assertFalse(quiet["signal"]["active"])
+        self.assertEqual(check["status"], "outside_window")
+        self.assertFalse(check["inside_window"])
+        self.assertFalse(check["pool_match"])
+        self.assertFalse(check["mint_match"])
+        self.assertTrue(any("predates" in reason for reason in check["reasons"]))
+        self.assertTrue(any("different pool" in reason for reason in check["reasons"]))
+        self.assertTrue(any("different token" in reason for reason in check["reasons"]))
+
+        withdrawal_signature = withdrawal.SIGNATURE
+        actual = json.loads(
+            (engine.ROOT / "evidence" / "transactions" / (withdrawal_signature + ".json")).read_bytes()
+        )
+        with patch.object(live, "connect") as connect, patch.object(
+            live, "transaction", return_value=actual
+        ):
+            connection = connect.return_value.__enter__.return_value
+            connection.execute.return_value.fetchall.return_value = [
+                (json.dumps(row),) for row in reversed(rows)
+            ]
+            matched = live.compare_own(rows[0]["pool"], withdrawal_signature, {})
+        self.assertEqual(
+            matched["receipt_window"]["status"], "verified_withdrawal_in_window"
+        )
+        self.assertTrue(matched["receipt_window"]["inside_window"])
+        self.assertTrue(matched["receipt_window"]["pool_match"])
+        self.assertTrue(matched["receipt_window"]["mint_match"])
+
     def test_attribution_follows_real_adapters_and_excludes_import(self):
         rows = engine.field_replay({}, "spx6900")["readings"][-2:]
         self.assertNotIn("attribution", live.import_watch(rows, {})["readings"][0])

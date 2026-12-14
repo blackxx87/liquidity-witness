@@ -137,11 +137,15 @@ class SharedDemo(unittest.TestCase):
         status, _, body = self.call()
         self.assertEqual(status, 200)
         self.assertIn(b"makes no live provider calls", body)
-        self.assertIn(b"Live checks send public pool or transaction identifiers", body)
-        self.assertIn(b"I agree to the terms ", body)
+        self.assertIn(b"Live checks send public pool or transaction IDs", body)
+        self.assertIn("I agree to the terms · Replay the real alert".encode(), body)
+        self.assertIn("I agree to the terms · Open live tools".encode(), body)
+        self.assertIn(b"Five published pool investigations", body)
+        self.assertIn(b"Seven reserve-watch replay cases", body)
+        self.assertIn(b"All 12 Rule Lab scenarios", body)
         terms = self.call("/terms.html")[2]
-        self.assertIn(b"Replay offline evidence", terms)
-        self.assertIn(b"Open live investigation", terms)
+        self.assertIn(b"Replay the real alert", terms)
+        self.assertIn(b"Open live tools", terms)
 
     def test_erasure_or_absolute_expiry_during_request_is_final(self):
         for erase in (True, False):

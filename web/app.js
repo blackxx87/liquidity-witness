@@ -42,6 +42,7 @@ const link = (url, label) =>
       "</a>"
     : esc(label);
 const liveCredit = link("https://www.coingecko.com/en/api/", "Powered by CoinGecko API");
+const exampleWatchPool = "3QEjh8vMM5ohiKvoZ4zTuk3XXxxGT6dGYRwznktzENuM";
 const amount = (value, decimals = 9) => number(Number(value) / 10 ** decimals);
 const metric = (val, label) =>
   '<div class="metric"><b>' + esc(val) + "</b>" + esc(label) + "</div>";
@@ -414,7 +415,7 @@ $("example-sig").onclick = () => {
   $("sig").focus();
 };
 $("example-pool").onclick = () => {
-  $("pool-id").value = lab.rows.find((r) => r.id === "late-receipt").case.pool;
+  $("pool-id").value = exampleWatchPool;
   $("pool-id").focus();
 };
 $("open-proof").onclick = (event) => {
@@ -538,17 +539,21 @@ function liveMarketImpact(signal, cfg) {
     ? link(b.sol.url, b.sol.url.includes("/simple/price") ? "CoinGecko Simple Price" : "CoinGecko price source")
     : liveCredit;
   return '<div class="scan-policy market-impact"><p class="kicker">Live CoinGecko evidence</p>' +
-    '<p><b>Pool reserves</b> · ' + reserveSource + ' · ' + usd(a.usd) + ' at ' +
-      date(a.pool_read_at || a.t) + ' → ' + usd(b.usd) + ' at ' +
+    '<p><b>Pool reserves</b> · ' + reserveSource + ' · ' + scanMoney.format(a.usd) + ' at ' +
+      date(a.pool_read_at || a.t) + ' → ' + scanMoney.format(b.usd) + ' at ' +
       date(b.pool_read_at || b.t) + '</p>' +
-    '<p><b>CoinGecko SOL/USD</b> · ' + priceSource + ' · ' + usd(a.sol.usd) + ' at ' +
-      date(a.sol.t) + ' → ' + usd(b.sol.usd) + ' at ' + date(b.sol.t) + '</p>' +
+    '<p><b>CoinGecko SOL/USD</b> · ' + priceSource + ' · ' + scanMoney.format(a.sol.usd) + ' at ' +
+      date(a.sol.t) + ' → ' + scanMoney.format(b.sol.usd) + ' at ' + date(b.sol.t) + '</p>' +
     '<p>Raw reserve change (USD-valued): ' + number(signal.raw_pct) + '% · After SOL-price adjustment: ' +
       number(signal.pct) + '% / ' + usd(signal.size) + '</p>' +
     '<p class="hint">Rule: at least ' + esc(cfg.drop) + '% and ' + usd(cfg.material) +
       ' · ' + (signal.active ? 'Both thresholds are met; the agent opened a review.' :
         'No review was opened because at least one threshold was not met.') + '</p>' +
-    '<p class="source">Adjusted move = (start reserves ÷ start SOL/USD − end reserves ÷ end SOL/USD) × end SOL/USD. ' +
+    '<details class="fold"><summary>Check the calculation</summary>' +
+    '<p>Adjusted move = (start reserves ÷ start SOL/USD − end reserves ÷ end SOL/USD) × end SOL/USD.</p>' +
+    '<p>Raw inputs: (' + esc(a.usd) + ' ÷ ' + esc(a.sol.usd) + ' − ' +
+      esc(b.usd) + ' ÷ ' + esc(b.sol.usd) + ') × ' + esc(b.sol.usd) + '</p></details>' +
+    '<p class="source">' +
       link(poolPage(b.pool), 'Public pool page') + ' · ' + liveCredit + '</p></div>';
 }
 function investigationHtml(result) {
@@ -837,49 +842,61 @@ function cancelWatch() {
     status("watch-status", "Scheduled second capture cancelled");
   }
 }
-window.addEventListener("hashchange", cancelWatch);
-$("auto-watch").onclick = async () => {
-  if (timer !== null) {
-    cancelWatch();
-    return;
-  }
-  const pool = $("pool-id").value.trim();
+function startGuidedWatch(drop, material) {
+  location.hash = "watch";
+  navigate();
+  $("pool-id").value = exampleWatchPool;
+  $("watch-status").scrollIntoView({block: "center"});
+  return startScheduledWatch(exampleWatchPool, {...config(), drop, material}, true);
+}
+
+async function startScheduledWatch(pool, options, guided = false) {
   if (!pool) {
     status("watch-status", "Enter a pool address or use the example", true);
     return;
   }
   const btn = $("auto-watch");
+  if (btn.disabled || timer !== null) return;
   btn.disabled = true;
+  $("watch-results").replaceChildren();
+  status("watch-status", "Taking the first CoinGecko reading…");
   try {
-    const c = config();
-    const first = await api("/api/pool", { pool, config: c });
-    let left = 65;
-    const setLine = () =>
-      status(
-        "watch-status",
-        "Saved " +
-          first.observation.name +
-          " at " +
-          date(first.observation.t) +
-          ". Next capture in " +
-          left +
-          " s",
-      );
-    if (location.hash !== "#watch") return;
+    const request = {pool, config: options};
+    const first = await api("/api/pool", request);
+    const due = performance.now() + 65000;
+    const setLine = (left) => status("watch-status",
+      "Saved " + first.observation.name + " at " + date(first.observation.t) +
+      ". Next capture in " + left + " s");
+    $("watch-results").innerHTML = guided
+      ? '<article class="panel"><h2>First live reading saved</h2><p>This example checks current data with the recorded alert’s ' +
+        esc(options.drop) + '% and ' + usd(options.material) + ' thresholds.</p>' +
+        marketCard(first.observation, first.observation.sol) + '</article>'
+      : liveWatchHtml(first);
     btn.textContent = "Stop scheduled capture";
-    setLine();
+    setLine(65);
+    if (location.hash === "#watch") {
+      $("watch-results").focus({preventScroll: true});
+      $("watch-status").scrollIntoView({block: "center"});
+    }
     timer = setInterval(async () => {
-      left -= 1;
+      const left = Math.ceil((due - performance.now()) / 1000);
       if (left > 0) {
-        setLine();
+        setLine(left);
         return;
       }
       clearInterval(timer);
       timer = null;
       btn.textContent = "Watch twice · 65 s";
       await task(btn, "watch-status", async () => {
-        const second = await api("/api/pool", { pool, config: c });
-        $("watch-results").innerHTML = liveWatchHtml(second);
+        const second = await api("/api/pool", request);
+        if (guided && (second.previous?.t !== first.observation.t || !second.signal)) {
+          throw new Error("The readings could not be compared as one pair. Start the guided check again.");
+        }
+        lastLive = second;
+        $("watch-results").innerHTML = (guided
+          ? '<p class="hint">Fresh CoinGecko comparison on the example pool</p>'
+          : '') + liveWatchHtml(second);
+        if (location.hash === "#watch") focusWatchResults();
       });
     }, 1000);
   } catch (err) {
@@ -887,6 +904,10 @@ $("auto-watch").onclick = async () => {
   } finally {
     btn.disabled = false;
   }
+}
+$("auto-watch").onclick = () => {
+  if (timer !== null) cancelWatch();
+  else startScheduledWatch($("pool-id").value.trim(), config());
 };
 api("/api/start")
   .then((v) => {

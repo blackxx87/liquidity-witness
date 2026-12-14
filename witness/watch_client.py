@@ -2,6 +2,7 @@
 import json
 import os
 import tempfile
+from http import HTTPStatus
 from contextlib import contextmanager
 from http.client import HTTPConnection
 from http.cookies import SimpleCookie
@@ -10,7 +11,7 @@ from threading import Thread
 
 from .demo import local_server, policy_version
 from .engine import ROOT
-from .sources import SourceError
+from .sources import SourceError, TemporarySourceError, retry_delay
 
 
 class Client:
@@ -29,7 +30,17 @@ class Client:
             response = connection.getresponse()
             body = response.read()
             if response.status != 200:
-                message = json.loads(body).get("error") if response.getheader("Content-Type", "").startswith("application/json") else response.reason
+                details = (json.loads(body)
+                           if response.getheader("Content-Type", "").startswith("application/json")
+                           else {})
+                message = details.get("error") or response.reason
+                delay = response.getheader("Retry-After")
+                if path == "/api/pool" and delay is not None and (
+                    response.status == HTTPStatus.TOO_MANY_REQUESTS
+                    or (response.status == HTTPStatus.SERVICE_UNAVAILABLE
+                        and details.get("capture_retryable") is True)
+                ):
+                    raise TemporarySourceError(message, retry_delay(delay))
                 raise SourceError(message)
             return response, body
         finally:

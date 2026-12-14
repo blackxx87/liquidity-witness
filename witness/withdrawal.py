@@ -1,4 +1,4 @@
-"""Value the verified wrapped SOL transfer using an observation available at execution."""
+"""Value the verified wrapped SOL transfer using a historical benchmark for its UTC hour."""
 import json
 from collections import OrderedDict
 from threading import Event, Lock

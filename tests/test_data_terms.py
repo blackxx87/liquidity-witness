@@ -1,15 +1,64 @@
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from threading import Thread
 from unittest.mock import patch
 
+from witness import __main__ as cli
 from witness import demo, engine, live, sources, withdrawal
 from witness.watch_client import end_shared_watch, watch_client
 
 
 class DataTerms(unittest.TestCase):
+    def test_scheduled_watch_recovers_a_temporary_read_failure(self):
+        first, second = engine.field_replay({}, "spx6900")["readings"][-2:]
+        args = ["witness", "watch", first["pool"], "--samples", "2", "--accept-terms"]
+        output, diagnostics = io.StringIO(), io.StringIO()
+        with patch("sys.argv", args), patch.object(cli.time, "sleep") as sleep, patch.object(
+            live, "sample",
+            side_effect=[first, sources.TemporarySourceError("Rate limited", 45), second],
+        ) as sample, patch.object(live, "investigate", return_value={"reason": "Test coverage"}), redirect_stdout(
+            output
+        ), redirect_stderr(diagnostics):
+            cli.main()
+        self.assertEqual(sample.call_count, 3)
+        self.assertEqual([call.args for call in sleep.call_args_list], [(65,), (45,)])
+        readings = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["observation"]["t"] for r in readings], [first["t"], second["t"]])
+        self.assertEqual(readings[1]["previous"]["t"], first["t"])
+        self.assertIn("retry", diagnostics.getvalue().lower())
+
+    def test_watch_does_not_retry_a_permanent_or_ambiguous_failure(self):
+        pool = engine.field_replay({}, "spx6900")["readings"][0]["pool"]
+        args = ["witness", "watch", pool, "--accept-terms"]
+        for failure in (sources.SourceError("Invalid pool"), OSError("Workspace commit status unknown")):
+            with self.subTest(failure=failure), patch("sys.argv", args), patch.object(
+                live, "sample", side_effect=failure
+            ) as sample, patch.object(cli.time, "sleep") as sleep:
+                with self.assertRaises(sources.SourceError):
+                    cli.main()
+                sample.assert_called_once()
+                sleep.assert_not_called()
+
+    def test_watch_skips_a_failed_sample_after_two_retries(self):
+        first, second = engine.field_replay({}, "spx6900")["readings"][-2:]
+        args = ["witness", "watch", first["pool"], "--samples", "3", "--interval", "10", "--accept-terms"]
+        output, diagnostics = io.StringIO(), io.StringIO()
+        unavailable = sources.TemporarySourceError("Provider unavailable")
+        with patch("sys.argv", args), patch.object(cli.time, "sleep") as sleep, patch.object(
+            live, "sample", side_effect=[first, unavailable, unavailable, unavailable, second]
+        ), patch.object(live, "investigate", return_value={"reason": "Test coverage"}), redirect_stdout(
+            output
+        ), redirect_stderr(diagnostics):
+            cli.main()
+        self.assertEqual([call.args for call in sleep.call_args_list], [(10,), (5,), (10,), (10,)])
+        self.assertIn("skipped sample 2 of 3", diagnostics.getvalue())
+        readings = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["observation"]["t"] for r in readings], [first["t"], second["t"]])
+
     def test_zero_reserve_baseline_is_not_reported_as_a_zero_change(self):
         rows = engine.field_replay({}, "spx6900")["readings"][-2:]
         rows[0]["usd"] = "0"

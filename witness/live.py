@@ -14,6 +14,7 @@ from .engine import evaluate, market_signal, replay_series, settings, stamp
 from .sources import (
     MARKET_CREDIT,
     SourceError,
+    TemporarySourceError,
     address,
     money,
     pool,
@@ -23,6 +24,10 @@ from .sources import (
     sol_price,
     transaction,
 )
+
+
+class SampleUnavailable(TemporarySourceError):
+    """The market read failed before an observation was saved."""
 
 
 @contextmanager
@@ -44,7 +49,10 @@ def connect():
 
 def observe(pool_id, values):
     cfg = settings(values)
-    fresh = sample(address(pool_id))
+    try:
+        fresh = sample(address(pool_id))
+    except TemporarySourceError as exc:
+        raise SampleUnavailable(str(exc), exc.retry_after) from exc
     with connect() as c:
         c.execute(
             "INSERT OR IGNORE INTO samples VALUES(?,?,?)",

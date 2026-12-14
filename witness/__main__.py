@@ -11,7 +11,48 @@ from .demo import run_local
 from .watch_client import end_shared_watch, watch_client
 from .withdrawal import verify_withdrawal
 from .pool_scan import CASE_POOLS, scan_pool
-from .sources import address, stamp
+from .sources import SourceError, TemporarySourceError, address, stamp
+
+CAPTURE_WAIT_LIMIT = 120
+
+
+def capture_with_retry(client, params):
+    for backoff in (5, 10, None):
+        try:
+            return client.post("/api/pool", params)
+        except TemporarySourceError as exc:
+            if backoff is None or exc.retry_after > CAPTURE_WAIT_LIMIT:
+                raise
+            wait = max(backoff, exc.retry_after)
+            print(f"Liquidity Witness: {exc}. Retry in {wait:g} seconds.", file=sys.stderr)
+            time.sleep(wait)
+
+
+def scheduled_watch(client, params, args):
+    completed = 0
+    for index in range(args.samples):
+        wait = args.interval
+        try:
+            result = capture_with_retry(client, params)
+        except TemporarySourceError as exc:
+            if exc.retry_after > CAPTURE_WAIT_LIMIT:
+                raise SourceError(f"Provider requested a {exc.retry_after:g}-second pause. "
+                                  "Resume the watch after that delay.") from exc
+            wait = max(wait, exc.retry_after)
+            print(f"Liquidity Witness: skipped sample {index + 1} of {args.samples}: {exc}.",
+                  file=sys.stderr)
+        else:
+            completed += 1
+            print(json.dumps(result, ensure_ascii=False), flush=True)
+        if index + 1 < args.samples:
+            time.sleep(wait)
+    if not completed:
+        raise SourceError("No scheduled observations were saved.")
+    if args.attach:
+        if completed < 2:
+            raise SourceError("Need two successful captures in this run before attaching a receipt.")
+        result = client.post("/api/attach", {**params, "signature": args.attach})
+        print(json.dumps(result, ensure_ascii=False))
 
 
 def main():
@@ -147,12 +188,7 @@ def main():
             raise ValueError("Attaching a receipt needs at least two samples.")
         params = {"pool": args.pool, "config": {"drop": args.drop, "material": args.material}}
         with watch_client(args.workbench) as client:
-            for i in range(args.samples):
-                print(json.dumps(client.post("/api/pool", params), ensure_ascii=False), flush=True)
-                if i + 1 < args.samples:
-                    time.sleep(args.interval)
-            if args.attach:
-                print(json.dumps(client.post("/api/attach", {**params, "signature": args.attach}), ensure_ascii=False))
+            scheduled_watch(client, params, args)
         return
     print(json.dumps(result, indent=2, ensure_ascii=False))
 

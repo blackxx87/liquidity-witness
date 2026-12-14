@@ -18,7 +18,7 @@ On Windows use `py -3 -m witness demo --open`. Read the terms and privacy notice
 
 [Judge's route map](docs/judge-map.md) explains how the workbench areas, all 12 Rule Lab cases and the field evidence fit the track.
 
-**Escalate this withdrawal.** During live monitoring the agent found 119.737499535 wrapped SOL withdrawn in a 70-second interval. Only 0.000000002 remained in that vault. Select **Verify the Solana receipt** to check the decision. Open **Compare two other decisions from live monitoring** to see a three-cent decline filtered out and a larger decline left open. [Field evidence and method](docs/field-investigations.md)
+**Escalate this withdrawal.** During live monitoring the agent found 119.737499535 wrapped SOL withdrawn in a 70-second interval. Only 0.000000002 remained in that vault. Select **Verify the Solana receipt** to check the decision. Select **Run a live CoinGecko comparison** beneath the recorded market estimate to watch two fresh readings on the example pool. The result shows both sources, the exact inputs and how the thresholds were applied. [Field evidence and method](docs/field-investigations.md)
 
 ![Real reserve alert, verified withdrawal and link to its Solana receipt](docs/observed-alert.png)
 
@@ -68,7 +68,7 @@ The software repository's first commit is dated 8 December 2026, within the 1–
 
 The browser and personal workbench keep observations and alerts in server memory. Each session expires after 30 minutes idle or 12 hours in total. Use **End session and erase history** at any time. Imported readings are processed for the request. Live investigations send public identifiers or time ranges to the relevant provider. The [terms of use](web/terms.html) and [privacy notice](web/privacy.html) describe the operator, sources and controls.
 
-CLI live checks require your explicit acceptance of the bundled terms. A standalone watch holds its readings in memory until the command exits. To attach a receipt in the same run, use `watch POOL --samples 2 --attach SIGNATURE --accept-terms`. To reuse readings between commands, start `python3 -m witness ui --port 8774`. Run `watch POOL --workbench 8774 --accept-terms`, then `attach POOL SIGNATURE --workbench 8774 --accept-terms` through `python3 -m witness`. The CLI has its own session, distinct from the browser. Only the local session token is saved. Use `python3 -m witness end-watch --workbench 8774` to erase it. A server restart releases all watches. See [operation and legacy cleanup](docs/shared-demo.md).
+CLI live checks require your explicit acceptance of the bundled terms. A standalone watch holds its readings in memory until the command exits. It retries confirmed temporary capture failures up to twice and reports gaps on standard error. To attach a receipt in the same run, use `watch POOL --samples 2 --attach SIGNATURE --accept-terms`. To reuse readings between commands, start `python3 -m witness ui --port 8774`. Run `watch POOL --workbench 8774 --accept-terms`, then `attach POOL SIGNATURE --workbench 8774 --accept-terms` through `python3 -m witness`. The CLI has its own session, distinct from the browser. Only the local session token is saved. Use `python3 -m witness end-watch --workbench 8774` to erase it. A server restart releases all watches. See [operation and legacy cleanup](docs/shared-demo.md).
 
 ## Reproduce a decision
 

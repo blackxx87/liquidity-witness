@@ -26,7 +26,7 @@ function valuationCard(price, units, value, event, threshold) {
   const rows = valuationLines(price, units, value, event, threshold);
   return '<details class="fold market-card"><summary>Verify the USD estimate</summary>' +
     '<dl>' + rows.map(([k,v]) => evidenceRow(k,v)).join('') + '</dl>' +
-    '<p>The agent uses the observation at the start of the transaction’s UTC hour. The saved decision keeps the observation used for this estimate.</p>' +
+    '<p>CoinGecko timestamps the observation at the start of the transaction’s UTC hour. See “Retrieved (UTC)” for when the agent fetched it. The saved decision keeps the value used.</p>' +
     '<p>' + (inPublicHistory(price)
       ? link(publicHour(price), "Check this hourly price on CoinGecko (JSON)")
       : link("https://support.coingecko.com/articles/5723073761-what-granularity-do-you-support-for-historical-data", "This observation is beyond the public one-year history")) + ' · ' + liveCredit + '</p>' +

@@ -167,8 +167,10 @@ function renderObservedAlert(r) {
   }
   html += '<div class="actions alert-actions">' + (proof ? scanReceipt(proof.signature, "Verify the Solana receipt") : '') +
     '<button id="save-observed" type="button">Save alert handoff</button></div>' +
-    '<p class="alert-signal"><strong>Market signal</strong> Pool reserves fell by about ' + esc(usd(r.approximate_usd)) +
-    ' after adjusting for the SOL price. ' + liveCredit + '</p>';
+    '<div class="alert-signal"><p><strong>Recorded market estimate</strong> Pool reserves fell by about ' + esc(usd(r.approximate_usd)) +
+    ' after adjusting for the SOL price. ' + liveCredit + '</p>' +
+    '<p class="hint">Try the same calculation on a public example pool with two fresh readings, about 65 seconds apart</p>' +
+    '<button id="run-live-comparison" type="button">Run a live CoinGecko comparison</button></div>';
   const comparisons = r.comparisons.map(item =>
     '<p><strong>' + esc(item.outcome) + '</strong> · ' + esc(item.description) + '<br>' +
     esc(date(item.end)) + ' · ' + link(poolPage(item.pool), 'Public pool page') + '</p>'
@@ -181,6 +183,7 @@ function renderObservedAlert(r) {
     '</details><details class="fold"><summary>Compare two other decisions from live monitoring</summary>' +
     comparisons + '<p class="source">' + liveCredit + '</p></details></article>';
   panel.innerHTML = html;
+  $("run-live-comparison").onclick = () => startGuidedWatch(r.percent_threshold, r.size_threshold);
   $("save-observed").onclick = () => {
     const lines = ["Liquidity Witness | Recorded live alert", "Pool: " + r.end.pool, period, change + " (" + r.percent_text + ")", policy, nextAction,
       "Powered by CoinGecko API — https://www.coingecko.com/en/api/", poolPage(r.end.pool), r.reason];

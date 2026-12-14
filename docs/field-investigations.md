@@ -8,6 +8,8 @@ On your first visit, select **I agree to the terms · Replay the real alert**. R
 
 Expand **Compare two other decisions from live monitoring** to see a below-threshold move and an unresolved decline. An operator can send the receipt, remaining balance and UTC interval to the liquidity risk desk. The dollar estimate describes the whole pool. The finalized transfer measures the wrapped SOL leg. These figures cannot establish an investor’s loss. The replay reruns the onchain search against captured index responses. The original historical market series remains outside the distribution. [Finalized receipt](https://explorer.solana.com/tx/43yAP41gHzUyCKmmQF9GKP2jdaU3JtXVv6B3RLQSaKRPjvHVpAokAtkGwWJyicsrWN6QbMdgYkZxSDKjLzY7YFD8) · [Pool](https://www.geckoterminal.com/solana/pools/B5L6zS7qYA8jt1RWsPkEtqTFmAMNVCVEHDoCQLtMSUe4) · [Powered by CoinGecko API](https://www.coingecko.com/en/api/)
 
+Select **Run a live CoinGecko comparison** for two fresh readings on an example pool. The workbench applies the recorded alert’s two thresholds and shows the exact inputs in **Check the calculation**. These readings describe the current example, separate from the historical estimate above.
+
 ## Review USAOIL in the workbench
 
 1. In **Investigate**, choose **USAOIL** and select **Investigate this pool**. The workbench checks the minute ending at 01:17:25 UTC on 15 March 2026. Read **Operator handoff**. The verified withdrawal removed 139.406386186 WSOL, leaving 0.000000025 WSOL in that vault.

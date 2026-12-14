@@ -10,11 +10,12 @@ import sqlite3
 import threading
 from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
+from math import ceil
 from urllib.parse import urlsplit
 
 from . import server
 from .engine import ROOT, read_dataset, run_lab
-from .live import resume_due
+from .live import SampleUnavailable, resume_due
 from .sources import SourceError, address
 from .visitors import DemoError, Visitors
 from .withdrawal import _quotes
@@ -189,6 +190,10 @@ class Demo:
                 mime, body = "text/plain; charset=utf-8", str(exc).encode()
         except server.UnknownOperation:
             status, body = HTTPStatus.NOT_FOUND, encode({"error": "Unknown operation"})
+        except SampleUnavailable as exc:
+            status = HTTPStatus.SERVICE_UNAVAILABLE
+            headers.append(("Retry-After", str(ceil(exc.retry_after))))
+            body = encode({"error": str(exc), "capture_retryable": True})
         except SourceError as exc:
             status, body = HTTPStatus.UNPROCESSABLE_ENTITY, encode({"error": str(exc)})
         except (KeyError, ValueError, TypeError, IndexError, ArithmeticError):

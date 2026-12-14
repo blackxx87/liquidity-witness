@@ -279,7 +279,7 @@
         </div>
         <article class="panel">
           <h2>Did this withdrawal cross the review threshold?</h2>
-          <p>Check the finalized SPX6900 vault transfer against the SOL/USD price available when it happened</p>
+          <p>Value the finalized SPX6900 withdrawal using CoinGecko’s SOL/USD observation timestamped at the start of the transaction’s UTC hour</p>
           <form id="proof-form">
             <label>Review threshold (USD)<input id="proof-floor" type="number" min="0" max="1000000000" step="1" required value="1000" /></label>
             <div class="actions"><button class="primary">Verify withdrawal</button></div>

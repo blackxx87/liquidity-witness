@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     region: singapore
-    branch: main
+    branch: candidate-1.9.0
     buildCommand: "python -m pip install --only-binary=:all: --require-hashes -r requirements-hosting.txt"
     startCommand: "waitress-serve --listen=0.0.0.0:$PORT --threads=8 --max-request-body-size=65536 --outbuf-overflow=16777216 --call witness.demo:create_app"
     healthCheckPath: /terms.html

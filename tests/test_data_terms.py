@@ -10,6 +10,14 @@ from witness.watch_client import end_shared_watch, watch_client
 
 
 class DataTerms(unittest.TestCase):
+    def test_zero_reserve_baseline_is_not_reported_as_a_zero_change(self):
+        rows = engine.field_replay({}, "spx6900")["readings"][-2:]
+        rows[0]["usd"] = "0"
+        result = engine.market_signal(*rows, engine.settings({}))
+        self.assertFalse(result["active"])
+        self.assertIsNone(result["pct"])
+        self.assertIsNone(result["size"])
+
     def test_attached_receipt_reports_window_and_identity_independently_of_alert(self):
         rows = engine.field_replay({}, "spx6900")["readings"][-2:]
         unrelated_signature = (

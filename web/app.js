@@ -608,6 +608,13 @@ $("attach-form").onsubmit = (e) => {
       verified_withdrawal_in_window: "Verified withdrawal inside the window",
       matching_receipt_in_window: "Matching receipt inside the window",
     };
+    const reserveChange =
+      x.signal.pct === null || x.signal.size === null
+        ? "SOL-adjusted reserve change is not calculable from a zero-reserve baseline."
+        : "SOL-adjusted reserve change: " +
+          number(x.signal.pct) +
+          "% · " +
+          usd(x.signal.size);
     $("watch-results").innerHTML =
       '<article class="panel"><h2>Receipt against your window</h2><h3>' +
       esc(
@@ -615,10 +622,8 @@ $("attach-form").onsubmit = (e) => {
           ? "Reserve alert thresholds crossed"
           : "Reserve alert thresholds not met",
       ) +
-      "</h3><p>SOL-adjusted reserve change: " +
-      esc(number(x.signal.pct)) +
-      "% · " +
-      esc(usd(x.signal.size)) +
+      "</h3><p>" +
+      esc(reserveChange) +
       "</p><p>Alert thresholds: " +
       esc(number(x.thresholds.drop)) +
       "% decline and " +

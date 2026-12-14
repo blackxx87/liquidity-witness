@@ -39,6 +39,11 @@ class DataTerms(unittest.TestCase):
                 {"drop": 100, "material": 1_000_000_000},
             )
         check = quiet["receipt_window"]
+        self.assertEqual(
+            quiet["receipt"]["reason"],
+            "This finalized migration created the pool reported in its receipt",
+        )
+        self.assertNotIn("matching pool", quiet["receipt"]["reason"].lower())
         self.assertFalse(quiet["signal"]["active"])
         self.assertEqual(check["status"], "outside_window")
         self.assertFalse(check["inside_window"])

@@ -316,7 +316,7 @@ def inspect(tx):
     report.update(
         new_pool=True,
         outcome="created",
-        reason="The finalized migration created the matching pool",
+        reason="This finalized migration created the pool reported in its receipt",
     )
     # Limit the base-source assertion to a clean bridge with only one inflow and one outflow.
     legs = [(j, transfer(v)) for j, (_, v) in enumerate(rows)]
